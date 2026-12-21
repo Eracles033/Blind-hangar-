@@ -12,9 +12,9 @@
   <style>
     :root {
       --bg: #0c0d10;
-      --surface: rgba(20, 23, 30, 0.72);
+      --surface: rgba(18, 21, 28, 0.74);
       --surface-solid: #14171f;
-      --border: rgba(255, 241, 210, 0.16);
+      --border: rgba(255, 241, 210, 0.18);
       --accent: #e0b35a;
       --text: #f3ede0;
       --muted: #a6aec0;
@@ -49,7 +49,7 @@
 
     .top-strip {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 9px 12px; background: rgba(16, 18, 24, 0.96);
+      padding: 9px 12px; background: rgba(15, 17, 23, 0.97);
       border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 10;
     }
     .brand-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
@@ -77,7 +77,7 @@
 
     .view-tabs {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      padding: 6px 10px; background: rgba(14, 16, 21, 0.96);
+      padding: 6px 10px; background: rgba(13, 15, 20, 0.97);
       border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 9;
     }
     .tab-btn {
@@ -98,7 +98,7 @@
 
     .cutaway-vignette {
       position: absolute; inset: 0; z-index: 3; pointer-events: none;
-      background: radial-gradient(circle at 46% 48%, transparent 24%, rgba(6, 7, 11, 0.62) 78%);
+      background: radial-gradient(circle at 50% 44%, transparent 26%, rgba(5, 6, 10, 0.68) 82%);
       opacity: 0; transition: opacity 0.28s ease;
     }
     .cutaway-vignette.visible { opacity: 1; }
@@ -111,17 +111,17 @@
     .callout-pill {
       position: absolute; pointer-events: auto;
       appearance: none; border: 1px solid var(--border); border-radius: 999px;
-      background: rgba(16, 18, 25, 0.78); backdrop-filter: blur(8px);
+      background: rgba(16, 18, 25, 0.82); backdrop-filter: blur(8px);
       color: var(--text); font-family: inherit; font-size: 10px; font-weight: 600;
       padding: 4px 9px; display: inline-flex; align-items: center; gap: 5px;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); cursor: pointer; white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); cursor: pointer; white-space: nowrap;
     }
     .callout-pill:active { transform: scale(0.96); }
     .callout-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
     .callout-pill.top-left { left: 10px; top: 12px; }
     .callout-pill.top-right { right: 10px; top: 12px; }
-    .callout-pill.bot-left { left: 10px; bottom: 162px; }
-    .callout-pill.bot-right { right: 10px; bottom: 162px; }
+    .callout-pill.bot-left { left: 10px; bottom: 132px; }
+    .callout-pill.bot-right { right: 10px; bottom: 132px; }
 
     .map-overlay-bar {
       position: absolute; left: 10px; right: 10px; top: 8px; display: none; gap: 6px;
@@ -131,8 +131,8 @@
     .map-overlay-bar::-webkit-scrollbar { display: none; }
     .map-overlay-bar.visible { display: flex; }
     .chip-btn {
-      appearance: none; border: 1px solid var(--border); border-radius: 999px;
-      background: rgba(20, 22, 28, 0.86); backdrop-filter: blur(8px); color: var(--text);
+      appearance: none; border: 1px solid rgba(58, 42, 24, 0.45); border-radius: 999px;
+      background: rgba(24, 20, 15, 0.88); backdrop-filter: blur(8px); color: #f5ebd6;
       padding: 6px 12px; min-height: 32px; font-family: inherit; font-size: 11px; font-weight: 600;
       cursor: pointer; flex-shrink: 0; white-space: nowrap;
     }
@@ -146,7 +146,7 @@
     .dash-panel {
       background: var(--surface); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
       border: 1px solid var(--border); border-radius: var(--r-lg);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
       padding: 8px 11px; display: flex; flex-direction: column; gap: 6px; pointer-events: auto;
     }
 
@@ -337,9 +337,9 @@
 
   <script>
   (() => {
-    const STORAGE_KEY = "blinde_hangar_v85";
+    const STORAGE_KEY = "blinde_hangar_v90";
     const CFG = {
-      W: 112, H: 102,
+      W: 128, H: 116,
       MISSION_TIME_SCALE: 1.0,
       MORTALITY_SCALE: 0.42,
       DUEL_CHANCE_SCALE: 1.0,
@@ -369,10 +369,10 @@
     ];
 
     const SEASON_CAMO = [
-      { base: "#6f7e89", clair: "#b6c5d0", fonce: "#3b464f", plaque: "#8d9ba6", star: "#eef4fa", mud: "#584838" },
-      { base: "#5e7846", clair: "#8eb06b", fonce: "#2f4120", plaque: "#749058", star: "#eef4e8", mud: "#4c3b29" },
-      { base: "#666b3d", clair: "#93995b", fonce: "#393d20", plaque: "#7a8049", star: "#e8e3d1", mud: "#5a4731" },
-      { base: "#785537", clair: "#a87c53", fonce: "#442d19", plaque: "#8f6743", star: "#ece5da", mud: "#4a3522" }
+      { base: "#6f808c", clair: "#c5d2dc", fonce: "#35414b", plaque: "#92a2ae", star: "#f4f8fc", mud: "#4f3f2f" },
+      { base: "#5e7a45", clair: "#9bc074", fonce: "#293c1b", plaque: "#7b9b5c", star: "#f2f7ec", mud: "#473725" },
+      { base: "#6b7040", clair: "#a3aa66", fonce: "#363b1d", plaque: "#868c52", star: "#f2ecda", mud: "#52412c" },
+      { base: "#7a5736", clair: "#b5885c", fonce: "#3e2815", plaque: "#976f49", star: "#f4ece0", mud: "#422f1d" }
     ];
 
     const SECTOR_META = {
@@ -384,11 +384,11 @@
     };
 
     const MAP_THEMES = [
-      { name: "Dalle Nord — Bocage", paper: "#dfd0a6", paperDark: "#c5b07c", wood: "#5d8c4c", road: "#8b3a30", rail: "#383430", river: "#497fa8" },
-      { name: "Dalle Est — Crêtes", paper: "#d9c293", paperDark: "#b59866", wood: "#4f7a43", road: "#96462b", rail: "#2f2c29", river: "#3e6f99" },
-      { name: "Dalle Sud — Vallée", paper: "#e3d6ad", paperDark: "#c9b584", wood: "#659454", road: "#7c4234", rail: "#3a3632", river: "#548cb5" },
-      { name: "Dalle Ouest — Canal", paper: "#d4c39a", paperDark: "#ad9669", wood: "#56824c", road: "#853d34", rail: "#32302d", river: "#37729c" },
-      { name: "Dalle Arrière — Relève", paper: "#e5d9b5", paperDark: "#ccb98c", wood: "#689659", road: "#7d4a35", rail: "#3e3a36", river: "#4c85ad" }
+      { name: "Dalle Nord — Bocage", paper: "#dfd0a6", paperDark: "#c5b07c", wood: "#4f8d42", leafLight: "#87bd62", leafDark: "#284d27", road: "#8e4434", river: "#447ca8", ruin: "#8f8574" },
+      { name: "Dalle Est — Crêtes", paper: "#d9c394", paperDark: "#b59a66", wood: "#477c3c", leafLight: "#79ad59", leafDark: "#234424", road: "#964b2e", river: "#3b6e98", ruin: "#857966" },
+      { name: "Dalle Sud — Vallée", paper: "#e3d6ad", paperDark: "#c9b584", wood: "#589649", leafLight: "#92c76b", leafDark: "#2c542b", road: "#7f4736", river: "#508bb5", ruin: "#938876" },
+      { name: "Dalle Ouest — Canal", paper: "#d4c39a", paperDark: "#ad9669", wood: "#4b8242", leafLight: "#7db35d", leafDark: "#254926", road: "#854035", river: "#35709c", ruin: "#7e7463" },
+      { name: "Dalle Arrière — Relève", paper: "#e5d9b5", paperDark: "#ccb98c", wood: "#5d994e", leafLight: "#97cc70", leafDark: "#2e582d", road: "#804e38", river: "#4a84ad", ruin: "#968c7b" }
     ];
 
     const SCENARIO_BANKS = {
@@ -588,7 +588,7 @@
         lastTs: now, lastBarracksVisit: now, mission: null, lastMissionId: "reco_01",
         lastDebrief: null, incidentsQueue: [], flags: [], completedMissions: [],
         historyByMission: {}, sectorWins: { reco: 0, combat: 0, logistique: 0, meteo: 0, recrutement: 0 },
-        gameOver: false, log: ["Jumbo prêt (v8.5).", "Radio en veille."],
+        gameOver: false, log: ["Jumbo prêt (v9.0).", "Radio en veille."],
         radioMsg: "", hasUnreadRadio: false,
         crew: [
           { id: "chef", poste: "Chef", nom: "Chef", vivant: true, blessure: 0, mor: 88, fat: 12, xp: 0 },
@@ -602,7 +602,7 @@
 
     function chargerEtat(now = Date.now()) {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("blinde_hangar_v85");
         if (!raw) return nouveauJeu(now);
         const p = JSON.parse(raw);
         const base = nouveauJeu(now);
@@ -650,7 +650,7 @@
     const topoCache = new Map();
 
     const CREW_WAYPOINTS = [
-      [14, 71], [23, 72], [50, 71], [61, 72], [75, 71], [95, 71], [104, 72]
+      [16, 80], [28, 81], [62, 80], [74, 81], [86, 80], [102, 80], [114, 81]
     ];
     const crewAnim = state.crew.map((_, i) => ({
       x: CREW_WAYPOINTS[i % CREW_WAYPOINTS.length][0],
@@ -660,8 +660,8 @@
       pauseUntil: 0
     }));
 
-    const dustParticles = Array.from({ length: 14 }, (_, i) => ({
-      x: 42 + (i * 7) % 22, y: 24 + (i * 11) % 32, speed: 0.08 + (i % 4) * 0.04
+    const dustParticles = Array.from({ length: 16 }, (_, i) => ({
+      x: 48 + (i * 7) % 28, y: 26 + (i * 11) % 36, speed: 0.08 + (i % 4) * 0.04
     }));
 
     const sparks = [];
@@ -939,6 +939,45 @@
       });
     }
 
+    function drawWw2Soldier(ctx, r, px, py, roleIdx, alive, wounded, bob, scaleUp = 1) {
+      const helmMain = alive ? "#4b5d3b" : "#3a3533";
+      const helmHi = alive ? "#768d5c" : "#524b48";
+      const tunMain = alive ? "#5c6f46" : "#3d3936";
+      const tunShade = alive ? "#3b492c" : "#262321";
+      const skin = alive ? "#e8b68c" : "#9c8276";
+      const strap = "#3b2a1c";
+
+      // Contour 16-bit net
+      r(px - 1, py - 1, 6, 1, "#121318");
+      r(px - 1, py, 1, 10, "#121318");
+      r(px + 4, py, 1, 10, "#121318");
+      // Casque M1 bombé
+      r(px, py, 4, 2, helmMain);
+      r(px + 1, py, 2, 1, helmHi);
+      r(px - 1, py + 1, 6, 1, helmShadeOr(helmMain));
+      // Visage + jugulaire
+      r(px, py + 2, 4, 2, skin);
+      r(px, py + 3, 1, 1, strap); r(px + 3, py + 3, 1, 1, strap);
+      // Tunique & harnais
+      r(px, py + 4, 4, 4, tunMain);
+      r(px + 3, py + 4, 1, 4, tunShade);
+      r(px, py + 5, 4, 1, strap);
+      // Détails par poste
+      if (roleIdx === 0) { r(px + 1, py + 1, 2, 1, "#e0b35a"); } // Chef : insigne
+      if (roleIdx === 1) { r(px + 4, py + 5, 2, 1, "#2a2d34"); } // Tireur : lunette/arme
+      if (roleIdx === 2) { r(px - 2, py + 4, 2, 4, "#6b5036"); } // Chargeur : musette
+      if (roleIdx === 3) { r(px + 1, py + 2, 2, 1, "#333842"); } // Pilote : casque/micro
+      if (roleIdx === 4) { r(px + 4, py + 1, 1, 4, "#9aa3b2"); } // Radio : antenne
+      // Jambes & brodequins
+      r(px, py + 8 + (bob ? 0 : 0), 1, 3, tunShade);
+      r(px + 3, py + 8, 1, 3, tunShade);
+      r(px, py + 10, 2, 1, "#1e1b18"); r(px + 3, py + 10, 2, 1, "#1e1b18");
+      if (alive && wounded) { r(px + 1, py - 3, 2, 2, "#f2c45a"); }
+      if (!alive) { r(px + 1, py - 3, 2, 2, "#eb645b"); }
+      void scaleUp;
+    }
+    function helmShadeOr(c) { return c === "#4b5d3b" ? "#2e3a24" : "#262220"; }
+
     function drawHangarCanvas(ctx, pw, ph, st, now) {
       hangarHits = [];
       cutawayHits = [];
@@ -953,21 +992,24 @@
       const pluie = (meteo.code >= 51 && meteo.code <= 67) || (meteo.code >= 80 && meteo.code <= 82) || meteo.code >= 95;
       const lampe = mom === 2 || mom === 3;
 
-      const mur = ["#262a38", "#313746", "#272136", "#141826"][mom];
-      const murClair = ["#3d4357", "#4c5468", "#423754", "#22293d"][mom];
-      const murOmbre = ["#191d28", "#212633", "#1a1526", "#0c0f19"][mom];
+      const mur = ["#252a38", "#2f3646", "#272136", "#131724"][mom];
+      const murClair = ["#3d4458", "#4d566b", "#443857", "#21283c"][mom];
+      const murOmbre = ["#171b26", "#1e2330", "#181324", "#0b0e17"][mom];
       ctx.fillStyle = mur; ctx.fillRect(0, 0, pw, ph);
 
-      const s = Math.min(pw / CFG.W, ph / CFG.H);
-      const zoomFactor = 1 + cutawayZoom * 1.05;
+      // Calcul du vrai centre vertical entre l'onglet et le HUD
+      const hudReservePx = Math.min(148, ph * 0.21);
+      const usableH = Math.max(120, ph - hudReservePx);
+      const s = Math.min(pw / CFG.W, usableH / CFG.H);
+      const zoomFactor = 1 + cutawayZoom * 0.92;
       const zs = s * zoomFactor;
 
-      const tankCenterX = 43;
-      const tankCenterY = 56;
+      const sceneCenterX = 62;
+      const sceneCenterY = 60;
       const normalOffX = (pw - CFG.W * s) / 2;
-      const normalOffY = 0;
-      const zoomedOffX = pw * 0.5 - tankCenterX * zs;
-      const zoomedOffY = ph * 0.44 - tankCenterY * zs;
+      const normalOffY = (usableH - CFG.H * s) / 2;
+      const zoomedOffX = pw * 0.5 - sceneCenterX * zs;
+      const zoomedOffY = usableH * 0.46 - sceneCenterY * zs;
 
       const offsetX = normalOffX * (1 - cutawayZoom) + zoomedOffX * cutawayZoom;
       const offsetY = normalOffY * (1 - cutawayZoom) + zoomedOffY * cutawayZoom;
@@ -986,157 +1028,177 @@
         targetList.push({ x: offsetX + x * zs, y: offsetY + y * zs, w: w * zs, h: h * zs, action, payload });
       };
 
-      for (let x = -20; x < CFG.W + 30; x += 22) { r(x, -30, 3, 150, murOmbre); r(x + 3, -30, 1, 150, murClair); }
-      r(-40, 4, CFG.W + 80, 3, "#14161e");
-      r(-40, 18, CFG.W + 80, 2, murClair);
-      r(54, 4, 2, 16, "#14161e"); r(51, 19, 8, 3, lampe ? "#ffe28a" : "#444c5e");
-
-      r(14, 22, 62, 48, "#14161e");
-      r(16, 24, 58, 14, ["#8c6b86", "#4d7aa8", "#473c73", "#0d1229"][mom]);
-      r(16, 38, 58, 10, ["#c48b9f", "#739ec4", "#6e5c94", "#182242"][mom]);
-      r(16, 48, 58, 6, ["#e3b8a6", "#a8c6dc", "#9c7c8c", "#263252"][mom]);
-      r(16, 54, 58, 14, saison === 0 && neige ? "#d6e2ef" : "#344a38");
-      for (let x = 17; x < 73; x += 4) {
-        const hArbre = 2 + ((x * 7) % 5);
-        r(x, 54 - hArbre, 4, hArbre, saison === 0 && neige ? "#4a5d66" : "#243527");
+      // Charpente métallique & briques/tôles
+      for (let x = -30; x < CFG.W + 40; x += 24) {
+        r(x, -40, 4, 210, murOmbre);
+        r(x + 4, -40, 1, 210, murClair);
+        r(x + 12, 18, 2, 62, "rgba(0,0,0,0.16)");
       }
-      addHit(14, 22, 62, 26, "weather", null);
+      r(-60, 8, CFG.W + 120, 4, "#12141c");
+      r(-60, 20, CFG.W + 120, 2, murClair);
+
+      // Suspension industrielle détaillée
+      r(62, 8, 2, 14, "#12141c");
+      r(58, 21, 10, 2, "#3a404f");
+      r(56, 23, 14, 3, lampe ? "#ffe48c" : "#6c7588");
+      r(59, 26, 8, 1, lampe ? "#fff6cc" : "#444c5c");
+
+      // Baie / fenêtre extérieure avec croisillons & relief
+      r(20, 25, 74, 52, "#12151e");
+      r(22, 27, 70, 16, ["#8c6b86", "#4b7aa8", "#473c73", "#0b1126"][mom]);
+      r(22, 43, 70, 12, ["#c48b9f", "#739ec4", "#6e5c94", "#162140"][mom]);
+      r(22, 55, 70, 7, ["#e3b8a6", "#a8c6dc", "#9c7c8c", "#243050"][mom]);
+      r(22, 62, 70, 13, saison === 0 && neige ? "#d6e2ef" : "#2f4d35");
+      for (let x = 23; x < 91; x += 5) {
+        const hA = 3 + ((x * 7) % 6);
+        r(x, 62 - hA, 5, hA, saison === 0 && neige ? "#4a5d66" : "#1f3624");
+      }
+      r(56, 26, 2, 50, "#1d222e");
+      r(21, 52, 72, 2, "#1d222e");
+      addHit(20, 25, 74, 32, "weather", null);
 
       const tick = Math.floor(now / 150);
-      if (neige) for (let i = 0; i < 30; i++) r(17 + ((i * 9 + tick) % 55), 25 + ((i * 7 + tick * 2) % 42), 1, 1, "#ffffff");
-      if (pluie) for (let i = 0; i < 30; i++) r(17 + ((i * 7 + tick * 2) % 55), 25 + ((i * 11 + tick * 4) % 42), 1, 2, "#b8d7f5");
+      if (neige) for (let i = 0; i < 34; i++) r(23 + ((i * 11 + tick) % 68), 28 + ((i * 7 + tick * 2) % 45), 1, 1, "#ffffff");
+      if (pluie) for (let i = 0; i < 34; i++) r(23 + ((i * 9 + tick * 2) % 68), 28 + ((i * 11 + tick * 4) % 45), 1, 2, "#b8d7f5");
 
       if (lampe) {
         ctx.fillStyle = "rgba(255, 232, 145, 0.08)";
         ctx.beginPath();
-        ctx.moveTo(offsetX + 52 * zs, offsetY + 22 * zs);
-        ctx.lineTo(offsetX + 58 * zs, offsetY + 22 * zs);
-        ctx.lineTo(offsetX + 76 * zs, offsetY + 70 * zs);
-        ctx.lineTo(offsetX + 34 * zs, offsetY + 70 * zs);
+        ctx.moveTo(offsetX + 57 * zs, offsetY + 26 * zs);
+        ctx.lineTo(offsetX + 69 * zs, offsetY + 26 * zs);
+        ctx.lineTo(offsetX + 96 * zs, offsetY + 80 * zs);
+        ctx.lineTo(offsetX + 30 * zs, offsetY + 80 * zs);
         ctx.closePath(); ctx.fill();
       }
       dustParticles.forEach(p => {
-        const py = 26 + ((p.y + now * 0.004 * p.speed) % 38);
-        const px = p.x + Math.sin(now * 0.001 + p.x) * 2.2;
+        const py = 28 + ((p.y + now * 0.004 * p.speed) % 44);
+        const px = p.x + Math.sin(now * 0.001 + p.x) * 2.5;
         r(px, py, 1, 1, "rgba(255, 244, 204, 0.35)");
       });
 
-      // Extension du sol vers le bas + détails d'atelier
-      r(-40, 70, CFG.W + 80, 60, "#343742");
-      r(-40, 70, CFG.W + 80, 2, "#677084");
-      for (let x = -20; x < CFG.W + 30; x += 18) r(x, 70, 1, 60, "#252831");
-      r(-40, 86, CFG.W + 80, 2, "#4a4f5e");
-      if (hasFlag(st, "fuite_huile") || st.mot < 70) r(34, 72, 14, 2, "rgba(16, 14, 12, 0.72)");
-      // Fûts & caisse basse
-      r(14, 83, 6, 8, "#47596b"); r(14, 86, 6, 1, "#e0b35a");
-      r(22, 85, 5, 6, "#6b4432");
-      r(84, 84, 10, 7, "#3b4735"); r(86, 87, 6, 1, "#d4a64a");
+      // Sol béton prolongé jusqu'en bas de l'écran (zéro bande noire)
+      const floorTopPx = Math.floor(offsetY + 78 * zs);
+      ctx.fillStyle = "#313542";
+      ctx.fillRect(0, floorTopPx, pw, ph - floorTopPx + 4);
+      r(-60, 78, CFG.W + 120, 2, "#6c768c");
+      for (let x = -30; x < CFG.W + 40; x += 18) r(x, 78, 1, 90, "#232630");
+      r(-60, 96, CFG.W + 120, 2, "#464c5c");
+      if (hasFlag(st, "fuite_huile") || st.mot < 70) r(38, 80, 18, 3, "rgba(14, 12, 10, 0.78)");
 
-      r(3, 61, 7, 9, "#4f5e3b"); r(3, 59, 7, 2, "#87a35e"); r(5, 64, 3, 1, "#d4a64a");
-      addHit(1, 56, 12, 16, "workshop", null);
+      // Établi, fûts & râtelier d'atelier
+      r(4, 67, 10, 11, "#556440"); r(4, 65, 10, 2, "#8ca863"); r(7, 71, 4, 1, "#e0b35a");
+      addHit(2, 62, 14, 18, "workshop", null);
+      r(12, 88, 14, 6, "#69482e"); r(13, 86, 12, 2, "#8a6242"); r(15, 84, 2, 2, "#7e8796");
+      r(32, 92, 7, 7, "#45586b"); r(32, 95, 7, 1, "#e0b35a");
+      r(41, 93, 6, 6, "#6e4632");
+      r(94, 92, 12, 7, "#3b4735"); r(96, 95, 8, 1, "#d4a64a");
 
       const drawables = [];
       if (!enMission) {
         drawables.push({
-          y: 70,
+          y: 78,
           draw: () => {
-            const tx = 20, ty = 34, camo = SEASON_CAMO[saison] || SEASON_CAMO[3];
+            const tx = 26, ty = 41, camo = SEASON_CAMO[saison] || SEASON_CAMO[3];
             const susp = Math.sin(now / 480) > 0.65 ? 0.5 : 0;
             const tankY = ty + susp;
             const mudLevel = (100 - st.chn) / 100 + (pluie || neige ? 0.35 : 0) + (hasFlag(st, "chenille_tendue") ? 0.25 : 0);
 
-            r(20, 70, 43, 2, "#12141a");
+            r(26, 78, 52, 2, "#101218");
 
             const drawJumboExterior = (dx, dy, uni) => {
               const t = (a, b, w, h, col) => r(tx + a + dx, tankY + b + dy, w, h, uni || col);
               const { base, clair, fonce, plaque, star, mud } = camo;
-              t(12, 4, 1, 13, "#8a94a2");
-              t(11, 13, 8, 2, fonce);
-              t(15, 15, 5, 2, clair);
-              t(10, 17, 14, 1, clair);
-              t(8, 18, 18, 6, base);
-              t(16, 19, 1, 1, star); t(14, 20, 5, 1, star); t(15, 21, 3, 1, star);
-              t(26, 19, 3, 5, fonce);
-              t(29, 20, 15, 1, clair);
-              t(29, 21, 15, 2, base);
-              t(44, 20, 1, 3, "#17141d");
-              t(2, 23, 6, 3, mud);
-              t(5, 25, 28, 1, clair);
-              t(2, 26, 34, 2, base);
-              t(2, 28, 35, 1, plaque);
-              t(2, 30, 36, 4, "#17141d");
-              [4, 10, 16, 22, 28, 34].forEach(bx => {
-                t(bx, 31, 3, 2, plaque);
-                t(bx + 1, 31, 1, 1, clair);
+              // Antenne fouet + périscope
+              t(14, 2, 1, 16, "#9aa5b4");
+              t(12, 13, 9, 2, fonce); t(13, 13, 7, 1, clair);
+              t(17, 15, 6, 2, clair);
+              // Tourelle moulée M4A3E2 avec mantelet épais
+              t(11, 17, 17, 1, clair);
+              t(9, 18, 21, 7, base);
+              t(10, 18, 19, 1, clair);
+              t(10, 24, 19, 1, fonce);
+              // Étoile alliée nette
+              t(18, 20, 2, 1, star); t(16, 21, 6, 1, star); t(17, 22, 4, 1, star); t(18, 23, 2, 1, star);
+              // Mantelet + canon 75mm + frein/bouche
+              t(30, 18, 5, 7, fonce); t(31, 19, 3, 5, clair);
+              t(35, 20, 18, 2, base); t(35, 20, 18, 1, clair);
+              t(53, 19, 2, 4, "#15131a");
+              // Plage arrière & caisse
+              t(2, 24, 7, 3, mud);
+              t(5, 25, 34, 1, clair);
+              t(2, 26, 40, 3, base);
+              t(3, 28, 39, 1, fonce);
+              t(2, 29, 41, 2, plaque);
+              // Train de roulement & chenilles 16-bit
+              t(2, 31, 43, 5, "#15131a");
+              [4, 11, 18, 25, 32, 39].forEach(bx => {
+                t(bx, 32, 4, 3, plaque);
+                t(bx + 1, 32, 2, 1, clair);
+                t(bx + 1, 34, 2, 1, "#2a2f3a");
               });
-              if (saison === 0 && neige) { t(11, 17, 11, 1, "#ffffff"); t(29, 20, 7, 1, "#eef4fa"); }
-              if (mudLevel > 0.35) { t(3, 33, 11, 1, mud); t(25, 33, 11, 1, mud); }
-              if (st.bld < 75) { t(19, 21, 1, 1, "#121016"); t(28, 27, 1, 1, "#121016"); }
-              if (st.bld < CFG.VISUAL_DAMAGE_THRESHOLD) { t(12, 20, 2, 2, "#121016"); }
-              if (st.bld < CFG.LOW_ARMOR_THRESHOLD) { t(22, 22, 2, 2, "#241614"); }
+              if (saison === 0 && neige) { t(12, 17, 13, 1, "#ffffff"); t(35, 20, 9, 1, "#eef4fa"); }
+              if (mudLevel > 0.35) { t(3, 35, 13, 1, mud); t(30, 35, 13, 1, mud); }
+              if (st.bld < 75) { t(22, 22, 1, 1, "#121016"); t(33, 28, 1, 1, "#121016"); }
+              if (st.bld < CFG.VISUAL_DAMAGE_THRESHOLD) { t(14, 20, 2, 2, "#121016"); }
+              if (st.bld < CFG.LOW_ARMOR_THRESHOLD) { t(25, 22, 2, 2, "#241614"); }
             };
 
-            [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(d => drawJumboExterior(d[0], d[1], "#16131c"));
+            [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(d => drawJumboExterior(d[0], d[1], "#141219"));
             drawJumboExterior(0, 0);
-            addHit(tx, tankY + 12, 46, 25, "cutaway", null);
+            addHit(tx, tankY + 12, 55, 26, "cutaway", null);
 
             if (showCutaway) {
               ctx.save();
               ctx.globalAlpha = cutawayZoom;
-              r(tx + 9, tankY + 19, 16, 4.5, "#11141c");
-              r(tx + 3.5, tankY + 26, 31.5, 2.5, "#11141c");
+              r(tx + 10, tankY + 19, 19, 5, "#11141c");
+              r(tx + 4, tankY + 27, 37, 2.8, "#11141c");
 
               const bCol = statusColor(st.bld);
-              r(tx + 24, tankY + 20, 6.5, 2.6, "#b8c2ce");
-              r(tx + 21.5, tankY + 20.6, 2.5, 1.4, "#677282");
-              r(tx + 26, tankY + 19.8, 1.5, 0.7, bCol);
+              r(tx + 28, tankY + 20, 7.5, 3, "#b8c2ce");
+              r(tx + 25, tankY + 20.8, 3, 1.5, "#677282");
+              r(tx + 30, tankY + 19.6, 2, 0.8, bCol);
 
               const shells = Math.max(1, Math.ceil(st.mun / 25));
               for (let b = 0; b < 4; b++) {
-                const bx = tx + 17.5 + b * 1.6;
-                r(bx, tankY + 26.8, 1.0, 1.5, b < shells ? "#c99b42" : "#3a3f4a");
-                r(bx, tankY + 26.1, 1.0, 0.8, b < shells ? "#f5d782" : "#4b505c");
+                const bx = tx + 20 + b * 1.8;
+                r(bx, tankY + 27.8, 1.1, 1.6, b < shells ? "#c99b42" : "#3a3f4a");
+                r(bx, tankY + 27, 1.1, 0.9, b < shells ? "#f5d782" : "#4b505c");
               }
 
               const mCol = statusColor(st.mot);
-              r(tx + 4.2, tankY + 26.1, 6.4, 2.3, "#495163");
-              r(tx + 5.0, tankY + 26.4, 1.2, 1.7, mCol);
-              r(tx + 6.8, tankY + 26.4, 1.2, 1.7, mCol);
-              r(tx + 8.6, tankY + 26.4, 1.2, 1.7, mCol);
-              if (st.mot < 70 || hasFlag(st, "fuite_huile")) r(tx + 6.5, tankY + 28.6, 2.2, 0.8, "#eb645b");
+              r(tx + 4.5, tankY + 27.1, 7.4, 2.5, "#495163");
+              [0, 2, 4].forEach(k => r(tx + 5.5 + k, tankY + 27.5, 1.3, 1.7, mCol));
+              if (st.mot < 70 || hasFlag(st, "fuite_huile")) r(tx + 7, tankY + 29.8, 2.5, 0.9, "#eb645b");
 
               const drawCrewIcon = (cx, cy, idx) => {
                 const m = st.crew[idx];
                 const dot = !m.vivant ? "#eb645b" : (m.blessure || 0) > 0 ? "#f2c45a" : m.fat > 60 ? "#f2c45a" : "#5fd38d";
-                r(tx + cx, tankY + cy, 1.6, 1.2, m.vivant ? "#d9a984" : "#735854");
-                r(tx + cx - 0.2, tankY + cy + 1.2, 2.0, 1.1, m.vivant ? "#5e6d55" : "#473737");
-                r(tx + cx + 1.1, tankY + cy - 0.5, 0.7, 0.7, dot);
-                if (idx === 0) r(tx + cx + 1.6, tankY + cy + 0.3, 0.8, 0.5, "#eef4fa");
-                if (idx === 1) r(tx + cx + 1.6, tankY + cy + 0.8, 1.1, 0.6, "#9bd0ff");
-                if (idx === 4) r(tx + cx + 1.5, tankY + cy + 0.3, 0.6, 1.2, "#ffe5a3");
-                addHit(tx + cx - 1.5, tankY + cy - 1.2, 4.6, 4.6, "crew", idx, cutawayHits);
+                r(tx + cx, tankY + cy, 1.8, 1.3, m.vivant ? "#d9a984" : "#735854");
+                r(tx + cx - 0.2, tankY + cy + 1.3, 2.2, 1.2, m.vivant ? "#5e6d55" : "#473737");
+                r(tx + cx + 1.2, tankY + cy - 0.6, 0.8, 0.8, dot);
+                addHit(tx + cx - 1.5, tankY + cy - 1.2, 4.8, 4.8, "crew", idx, cutawayHits);
               };
-              drawCrewIcon(12.2, 19.6, 0);
-              drawCrewIcon(17.2, 19.6, 1);
-              drawCrewIcon(20.6, 19.6, 2);
-              drawCrewIcon(31.5, 26.2, 3);
-              drawCrewIcon(27.5, 26.2, 4);
+              drawCrewIcon(13.5, 20.2, 0);
+              drawCrewIcon(19.2, 20.2, 1);
+              drawCrewIcon(23.5, 20.2, 2);
+              drawCrewIcon(36.5, 27.2, 3);
+              drawCrewIcon(31.5, 27.2, 4);
 
               const cCol = statusColor(st.chn);
-              [4, 10, 16, 22, 28, 34].forEach(bx => r(tx + bx, tankY + 30.2, 3, 0.7, cCol));
-              rond(tx + 3.8, tankY + 31.8, 1.2, cCol);
-              rond(tx + 36.2, tankY + 31.8, 1.1, cCol);
+              [4, 11, 18, 25, 32, 39].forEach(bx => r(tx + bx, tankY + 31.8, 4, 0.8, cCol));
+              rond(tx + 4.5, tankY + 33.6, 1.4, cCol);
+              rond(tx + 42.5, tankY + 33.6, 1.3, cCol);
 
-              addHit(tx + 8, tankY + 17, 24, 8, "rep_bld", null, cutawayHits);
-              addHit(tx + 16.5, tankY + 25.5, 7.2, 3.6, "supply", null, cutawayHits);
-              addHit(tx + 3.5, tankY + 25.5, 8.2, 3.6, "rep_mot", null, cutawayHits);
-              addHit(tx + 2, tankY + 30, 36, 4.6, "rep_chn", null, cutawayHits);
+              addHit(tx + 9, tankY + 17, 27, 9, "rep_bld", null, cutawayHits);
+              addHit(tx + 19, tankY + 26.5, 8.2, 4, "supply", null, cutawayHits);
+              addHit(tx + 4, tankY + 26.5, 9, 4, "rep_mot", null, cutawayHits);
+              addHit(tx + 2, tankY + 31.5, 43, 5, "rep_chn", null, cutawayHits);
               ctx.restore();
             }
 
             if (st.mot < CFG.VISUAL_DAMAGE_THRESHOLD || hasFlag(st, "fuite_huile")) {
               const puff = (now / 380) % 7;
-              rond(tx + 6 + Math.sin(now / 350) * 1.4, tankY + 19 - puff * 1.6, 2.2, "#767985");
+              rond(tx + 8 + Math.sin(now / 350) * 1.4, tankY + 21 - puff * 1.6, 2.2, "#767985");
             }
             for (let i = sparks.length - 1; i >= 0; i--) {
               const sp = sparks[i];
@@ -1144,26 +1206,22 @@
               sp.x += sp.vx * 0.35; sp.y += sp.vy * 0.35; sp.vy += 0.14; sp.life--;
               if (sp.life <= 0) sparks.splice(i, 1);
             }
-            if (weldTimer > 0) { if (weldTimer % 3 === 0) spawnSparks(tx + 20 + alea(16), tankY + 25 + alea(5), 4); weldTimer--; }
+            if (weldTimer > 0) { if (weldTimer % 3 === 0) spawnSparks(tx + 22 + alea(18), tankY + 27 + alea(5), 4); weldTimer--; }
           }
         });
 
         if (!showCutaway) {
-          const bob = Math.sin(now / 250) > 0 ? 0 : 1;
+          const bob = Math.sin(now / 250) > 0;
           st.crew.forEach((m, i) => {
             if (!m.vivant) return;
             const a = crewAnim[i];
             drawables.push({
-              y: a.y + 8,
+              y: a.y + 10,
               draw: () => {
-                const px = Math.round(a.x), py = Math.round(a.y) + bob;
-                r(px - 1, py + 8, 5, 1, "rgba(10,12,16,0.55)");
-                r(px, py, 3, 2, m.id === "chef" ? "#2f3d22" : "#3d502b");
-                r(px, py + 2, 3, 2, "#f0b68c");
-                r(px, py + 4, 3, 3, "#586e37");
-                r(px, py + 7, 1, 1, "#24211d"); r(px + 2, py + 7, 1, 1, "#24211d");
-                if ((m.blessure || 0) > 0) r(px + 1, py - 2, 1, 1, "#f2c45a");
-                addHit(px - 3, py - 2, 9, 13, "crew", i);
+                const px = Math.round(a.x), py = Math.round(a.y) + (bob ? 0 : 0.4);
+                r(px - 2, py + 10, 7, 1.4, "rgba(10,12,16,0.58)");
+                drawWw2Soldier(ctx, r, px, py, i, m.vivant, (m.blessure || 0) > 0, bob);
+                addHit(px - 4, py - 3, 12, 16, "crew", i);
               }
             });
           });
@@ -1172,17 +1230,18 @@
 
       drawables.sort((a, b) => a.y - b.y).forEach(d => d.draw());
 
-      r(84, 66, 24, 2, "#734f32"); r(86, 68, 2, 4, "#4d3420"); r(104, 68, 2, 4, "#4d3420");
-      r(89, 59, 11, 7, "#2a2e38");
+      // Table & poste radio SCR-508 détaillé
+      r(96, 73, 27, 2.2, "#7d5636"); r(98, 75.2, 2.4, 4.5, "#4d3420"); r(119, 75.2, 2.4, 4.5, "#4d3420");
+      r(101, 64, 13, 9, "#2b303c"); r(102, 65, 11, 7, "#3a404f");
       const ledOn = radioOk && Math.sin(now / 320) > 0;
-      r(90, 60, 5, 2, radioOk ? (ledOn ? "#8cffaa" : "#43c568") : "#ff4a4a");
-      r(101, 50, 1, 9, "#b5b8c2");
-      addHit(83, 49, 27, 23, "radio", null);
+      r(103, 66, 6, 2.2, radioOk ? (ledOn ? "#8cffaa" : "#43c568") : "#ff4a4a");
+      r(115, 52, 1.4, 12, "#c6cbd4");
+      addHit(95, 51, 30, 29, "radio", null);
 
       const hasQueue = st.incidentsQueue.length > 0;
       if (radioOk && (hasQueue || (st.hasUnreadRadio && !!st.radioMsg))) {
-        rond(101, 46, 2, "#ffffff"); r(81, 36, 27, 8, "#ffffff"); r(82, 37, 25, 6, hasQueue ? "#ffe3d6" : "#e8f2ff");
-        r(84, 39, 19, 1, "#2c3e55"); r(84, 41, 13, 1, "#2c3e55");
+        rond(115, 48, 2.2, "#ffffff"); r(93, 38, 30, 8.5, "#ffffff"); r(94, 39, 28, 6.5, hasQueue ? "#ffe3d6" : "#e8f2ff");
+        r(96, 41, 21, 1.2, "#2c3e55"); r(96, 43, 15, 1.2, "#2c3e55");
       }
 
       document.getElementById("cutawayVignette").classList.toggle("visible", showCutaway);
@@ -1194,9 +1253,12 @@
       const lampe = mom === 2 || mom === 3;
       const neige = (meteo.code >= 71 && meteo.code <= 77) || meteo.code === 85 || meteo.code === 86;
       const pluie = (meteo.code >= 51 && meteo.code <= 67) || (meteo.code >= 80 && meteo.code <= 82) || meteo.code >= 95;
-      const s = Math.min(pw / CFG.W, ph / CFG.H);
+
+      const hudReservePx = Math.min(148, ph * 0.21);
+      const usableH = Math.max(120, ph - hudReservePx);
+      const s = Math.min(pw / CFG.W, usableH / CFG.H);
       const offsetX = (pw - CFG.W * s) / 2;
-      const offsetY = 0;
+      const offsetY = (usableH - CFG.H * s) / 2;
 
       const r = (x, y, w, h, col) => {
         ctx.fillStyle = col;
@@ -1207,79 +1269,72 @@
       };
 
       ctx.fillStyle = "#181b24"; ctx.fillRect(0, 0, pw, ph);
-      r(-20, 4, CFG.W + 40, 74, "#292d3a");
-      for (let x = -10; x < CFG.W + 20; x += 16) r(x, 4, 1, 74, "#202430");
-      r(-20, 62, CFG.W + 40, 14, "#3b3126");
-      r(-20, 76, CFG.W + 40, 45, "#4c3c2c");
+      r(-30, 6, CFG.W + 60, 82, "#2a2f3d");
+      for (let x = -20; x < CFG.W + 40; x += 18) r(x, 6, 1.2, 82, "#1f232f");
+      r(-30, 74, CFG.W + 60, 14, "#3b3126");
+      const floorTopPx = Math.floor(offsetY + 88 * s);
+      ctx.fillStyle = "#4d3d2d"; ctx.fillRect(0, floorTopPx, pw, ph - floorTopPx + 4);
 
       // Suspension texturée
-      r(54, 4, 2, 13, "#14161e"); r(51, 16, 8, 2, "#3a404e"); r(50, 18, 10, 3, lampe ? "#ffe89e" : "#7a8294");
+      r(63, 6, 2, 14, "#14161e"); r(59, 20, 10, 2.2, "#3a404e"); r(58, 22.2, 12, 3.2, lampe ? "#ffe89e" : "#7a8294");
       if (lampe) {
         ctx.fillStyle = "rgba(255, 226, 135, 0.09)";
         ctx.beginPath();
-        ctx.moveTo(offsetX + 51 * s, offsetY + 21 * s);
-        ctx.lineTo(offsetX + 59 * s, offsetY + 21 * s);
-        ctx.lineTo(offsetX + 86 * s, offsetY + 86 * s);
-        ctx.lineTo(offsetX + 24 * s, offsetY + 86 * s);
+        ctx.moveTo(offsetX + 59 * s, offsetY + 25 * s);
+        ctx.lineTo(offsetX + 69 * s, offsetY + 25 * s);
+        ctx.lineTo(offsetX + 102 * s, offsetY + 96 * s);
+        ctx.lineTo(offsetX + 26 * s, offsetY + 96 * s);
         ctx.closePath(); ctx.fill();
       }
 
       // Fenêtre détaillée avec croisillons, paysage & météo
-      r(42, 22, 28, 22, "#14161e");
-      r(44, 24, 24, 11, ["#7c698c", "#5282b0", "#4b3e78", "#0d142b"][mom]);
-      r(44, 34, 24, 8, saison === 0 && neige ? "#d4e0ec" : "#3a543c");
-      for (let x = 45; x < 67; x += 3) r(x, 34 - ((x * 5) % 4), 3, 4, "#253827");
-      r(55, 23, 2, 20, "#242834"); r(43, 33, 26, 2, "#242834");
-      r(41, 44, 30, 2, "#594432");
+      r(48, 27, 32, 24, "#14161e");
+      r(50, 29, 28, 12, ["#7c698c", "#5282b0", "#4b3e78", "#0d142b"][mom]);
+      r(50, 41, 28, 8, saison === 0 && neige ? "#d4e0ec" : "#38563a");
+      for (let x = 51; x < 77; x += 4) r(x, 41 - ((x * 5) % 5), 4, 5, "#223825");
+      r(63, 28, 2, 22, "#242834"); r(49, 40, 30, 2, "#242834");
+      r(46, 51, 36, 2.4, "#5e4633");
       if (pluie || neige) {
         const t = Math.floor(now / 180);
-        for (let i = 0; i < 10; i++) r(45 + ((i * 5 + t) % 21), 25 + ((i * 3 + t) % 15), 1, pluie ? 2 : 1, "#dceeff");
+        for (let i = 0; i < 12; i++) r(51 + ((i * 6 + t) % 25), 30 + ((i * 3 + t) % 16), 1, pluie ? 2 : 1, "#dceeff");
       }
 
       // Casiers & table de briefing
-      r(5, 44, 12, 32, "#3e4656"); r(7, 49, 8, 2, "#6c768a"); r(7, 60, 8, 2, "#6c768a");
-      r(92, 62, 15, 14, "#543d2a"); r(95, 59, 9, 3, "#e0b35a");
+      r(5, 52, 14, 36, "#3e4656"); r(7, 57, 10, 2.2, "#6c768a"); r(7, 69, 10, 2.2, "#6c768a");
+      r(105, 72, 18, 16, "#543d2a"); r(109, 68, 10, 4, "#e0b35a");
 
       // Couchettes
-      const bunks = [[22, 64], [46, 64], [70, 64]];
+      const bunks = [[25, 75], [53, 75], [81, 75]];
       bunks.forEach(([bx, by]) => {
-        r(bx, by, 19, 12, "#6b4b32");
-        r(bx + 1, by + 3, 17, 4, "#9aa3b2");
-        r(bx + 1, by + 2, 5, 2, "#dfd8c8");
-        r(bx, by - 11, 19, 2, "#593e29");
-        r(bx + 1, by - 14, 17, 3, "#858f9e");
+        r(bx, by, 22, 13, "#6b4b32");
+        r(bx + 1.2, by + 3.2, 19.6, 4.4, "#9aa3b2");
+        r(bx + 1.2, by + 2, 6, 2.2, "#dfd8c8");
+        r(bx, by - 12, 22, 2.2, "#593e29");
+        r(bx + 1.2, by - 15.2, 19.6, 3.2, "#858f9e");
       });
 
-      // Positions modifiées au retour après absence
-      const baseSlots = [
-        [25, 49], [49, 49], [73, 49], [28, 63], [76, 63]
-      ];
+      const baseSlots = [[28, 58], [56, 58], [84, 58], [32, 74], [88, 74]];
       const shift = barracksShiftSeed % baseSlots.length;
-      const bob = Math.sin(now / 360) > 0 ? 0 : 1;
+      const bob = Math.sin(now / 360) > 0;
       st.crew.forEach((m, idx) => {
         const [sx, sy] = baseSlots[(idx + shift) % baseSlots.length];
-        const py = sy + (m.vivant ? bob : 0);
-        const dot = !m.vivant ? "#eb645b" : (m.blessure || 0) > 0 ? "#f2c45a" : m.fat > 60 ? "#f2c45a" : "#5fd38d";
-        r(sx, py, 4, 2, m.vivant ? "#4d5e38" : "#4a2c2c");
-        r(sx, py + 2, 4, 3, m.vivant ? "#e6b38a" : "#8c726d");
-        r(sx - 1, py + 5, 6, 5, m.vivant ? "#586e37" : "#3a2929");
-        r(sx + 1, py - 2, 2, 2, dot);
+        drawWw2Soldier(ctx, r, sx, sy, idx, m.vivant, (m.blessure || 0) > 0, bob);
         if (m.vivant && m.fat >= 45 && Math.sin(now / 650 + idx) > 0) {
-          r(sx + 4, py - 5, 2, 1, "#ffe89e");
-          r(sx + 6, py - 8, 2, 1, "#ffe89e");
+          r(sx + 5, pyOffset(sy, -4), 2.2, 1.2, "#ffe89e");
+          r(sx + 7.5, pyOffset(sy, -7.5), 2.2, 1.2, "#ffe89e");
         }
-        addHit(sx - 3, py - 5, 11, 17, idx);
+        addHit(sx - 4, sy - 6, 13, 19, idx);
       });
 
-      // Lucioles / poussières dorées dans la pièce
-      for (let i = 0; i < 9; i++) {
-        const lx = 18 + ((i * 11 + Math.sin(now / 1200 + i) * 6) % 76);
-        const ly = 26 + ((i * 8 + Math.cos(now / 1400 + i * 2) * 5) % 46);
+      for (let i = 0; i < 10; i++) {
+        const lx = 20 + ((i * 13 + Math.sin(now / 1200 + i) * 7) % 88);
+        const ly = 30 + ((i * 9 + Math.cos(now / 1400 + i * 2) * 6) % 52);
         const alpha = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(now / 500 + i * 1.7));
         ctx.fillStyle = `rgba(255, 232, 138, ${alpha.toFixed(2)})`;
-        ctx.fillRect(Math.floor((offsetX + lx * s)), Math.floor((offsetY + ly * s)), Math.ceil(1.4 * s), Math.ceil(1.4 * s));
+        ctx.fillRect(Math.floor((offsetX + lx * s)), Math.floor((offsetY + ly * s)), Math.ceil(1.6 * s), Math.ceil(1.6 * s));
       }
     }
+    function pyOffset(y, d) { return y + d; }
 
     function getFilteredMissions() {
       const { mom } = getEnvContext();
@@ -1297,6 +1352,20 @@
       });
     }
 
+    function drawTreeCluster(g, x, y, scale, theme, shade) {
+      const s = scale;
+      g.fillStyle = "rgba(38, 28, 16, 0.25)";
+      g.fillRect(x - 2 * s, y + 6 * s, 18 * s, 5 * s);
+      g.fillStyle = shade || theme.leafDark;
+      g.fillRect(x, y + 2 * s, 14 * s, 8 * s);
+      g.fillStyle = theme.wood;
+      g.fillRect(x + 1 * s, y, 12 * s, 7 * s);
+      g.fillStyle = theme.leafLight;
+      g.fillRect(x + 3 * s, y - 1 * s, 6 * s, 4 * s);
+      g.strokeStyle = "#1c331b"; g.lineWidth = 1.2;
+      g.strokeRect(x, y - 1 * s, 14 * s, 11 * s);
+    }
+
     function getTopoTile(pageIdx, pw, ph) {
       const key = `${pageIdx}_${pw}_${ph}`;
       if (topoCache.has(key)) return topoCache.get(key);
@@ -1311,65 +1380,85 @@
       grad.addColorStop(0, theme.paper); grad.addColorStop(1, theme.paperDark);
       g.fillStyle = grad; g.fillRect(0, 0, pw, ph);
 
-      // Quadrillage tactique
-      const step = Math.max(26, Math.round(pw / 10));
-      g.strokeStyle = "rgba(58, 42, 24, 0.16)"; g.lineWidth = 1;
+      // Parcelles de bocage tramées
+      for (let i = 0; i < 14; i++) {
+        const px = Math.floor((pw * (0.04 + rng(i * 5) * 0.86)) / 12) * 12;
+        const py = Math.floor((ph * (0.12 + rng(i * 5 + 1) * 0.72)) / 12) * 12;
+        g.fillStyle = "rgba(74, 118, 56, 0.22)";
+        g.fillRect(px, py, 56, 38);
+        g.strokeStyle = "rgba(44, 68, 34, 0.34)"; g.lineWidth = 1;
+        g.strokeRect(px, py, 56, 38);
+      }
+
+      // Quadrillage tactique discret
+      const step = Math.max(28, Math.round(pw / 10));
+      g.strokeStyle = "rgba(58, 42, 24, 0.14)"; g.lineWidth = 1;
       for (let x = 0; x < pw; x += step) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, ph); g.stroke(); }
       for (let y = 0; y < ph; y += step) { g.beginPath(); g.moveTo(0, y); g.lineTo(pw, y); g.stroke(); }
 
-      // Forêts pixélisées (arbres/bosquets texturés, sans aplats)
-      for (let i = 0; i < 28; i++) {
-        const tx = Math.floor((pw * (0.06 + rng(i * 3) * 0.88)) / 6) * 6;
-        const ty = Math.floor((ph * (0.14 + rng(i * 3 + 1) * 0.66)) / 6) * 6;
-        g.fillStyle = "#2b4d2b"; g.fillRect(tx, ty, 12, 10);
-        g.fillStyle = theme.wood; g.fillRect(tx + 2, ty - 2, 10, 8);
-        g.fillStyle = "#8ab36b"; g.fillRect(tx + 4, ty - 2, 4, 3);
-      }
-
-      // Courbes de niveau hachurées
-      g.strokeStyle = "rgba(92, 64, 36, 0.25)"; g.lineWidth = 1.4;
-      for (let c = 0; c < 4; c++) {
-        const cx = pw * (0.18 + rng(100 + c) * 0.64);
-        const cy = ph * (0.22 + rng(110 + c) * 0.48);
-        g.beginPath(); g.ellipse(cx, cy, 42, 18, c * 0.3, 0, Math.PI * 2); g.stroke();
-      }
-
-      // Rivière & axes routiers
-      g.strokeStyle = theme.river; g.globalAlpha = 0.62; g.lineWidth = 9;
+      // Rivière sinueuse & berges
+      g.strokeStyle = "rgba(42, 34, 24, 0.35)"; g.lineWidth = 14;
       g.beginPath(); g.moveTo(pw * 0.5, 0); g.bezierCurveTo(pw * 0.56, ph * 0.35, pw * 0.44, ph * 0.65, pw * 0.5, ph); g.stroke();
-      g.globalAlpha = 1;
+      g.strokeStyle = theme.river; g.lineWidth = 10;
+      g.beginPath(); g.moveTo(pw * 0.5, 0); g.bezierCurveTo(pw * 0.56, ph * 0.35, pw * 0.44, ph * 0.65, pw * 0.5, ph); g.stroke();
 
-      g.strokeStyle = theme.road; g.lineWidth = 2.8;
+      // Routes principales d'état-major
       [0.24, 0.5, 0.74].forEach((ry, i) => {
-        g.beginPath(); g.moveTo(0, ph * ry); g.lineTo(pw, ph * (ry + (i % 2 === 0 ? 0.05 : -0.04))); g.stroke();
+        const yOff = ph * (ry + (i % 2 === 0 ? 0.04 : -0.03));
+        g.strokeStyle = "rgba(38, 26, 18, 0.45)"; g.lineWidth = 6;
+        g.beginPath(); g.moveTo(0, yOff); g.lineTo(pw, yOff); g.stroke();
+        g.strokeStyle = theme.road; g.lineWidth = 3.2;
+        g.beginPath(); g.moveTo(0, yOff); g.lineTo(pw, yOff); g.stroke();
       });
 
+      // Murets / ruines de bocage
+      for (let rIdx = 0; rIdx < 7; rIdx++) {
+        const rx = Math.floor(pw * (0.1 + rng(200 + rIdx) * 0.78));
+        const ry = Math.floor(ph * (0.16 + rng(220 + rIdx) * 0.64));
+        g.fillStyle = theme.ruin; g.fillRect(rx, ry, 18, 5);
+        g.strokeStyle = "#3b3226"; g.lineWidth = 1; g.strokeRect(rx, ry, 18, 5);
+      }
+
+      // Forêts denses 16-bit (bosquets superposés)
+      const treeCount = 46 + (pageIdx % 3) * 8;
+      for (let i = 0; i < treeCount; i++) {
+        const tx = Math.floor((pw * (0.04 + rng(i * 7) * 0.90)) / 6) * 6;
+        const ty = Math.floor((ph * (0.11 + rng(i * 7 + 2) * 0.74)) / 6) * 6;
+        drawTreeCluster(g, tx, ty, 1 + (i % 2) * 0.35, theme, i % 3 === 0 ? "#1e3a20" : theme.leafDark);
+      }
+
       // Échelles de distance sur les bordures
-      g.fillStyle = "rgba(25, 20, 14, 0.78)";
-      g.fillRect(0, 52, 8, ph - 240);
+      g.fillStyle = "rgba(25, 20, 14, 0.82)";
+      g.fillRect(0, 52, 9, ph - 190);
       g.fillStyle = "#e0b35a";
-      for (let y = 56; y < ph - 190; y += 36) g.fillRect(1, y, 6, 14);
+      for (let y = 56; y < ph - 140; y += 36) g.fillRect(1.5, y, 6, 14);
 
       if (topoCache.size > 16) topoCache.clear();
       topoCache.set(key, off);
       return off;
     }
 
-    function drawLandmarkPixel(ctx, kind, x, y) {
+    function drawLandmarkInScene(ctx, kind, x, y, theme) {
       ctx.save();
       if (kind === "carrefour") {
-        ctx.strokeStyle = "#5c2b22"; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(x - 14, y); ctx.lineTo(x + 14, y); ctx.moveTo(x, y - 14); ctx.lineTo(x, y + 14); ctx.stroke();
+        ctx.fillStyle = "#5c4a36"; ctx.fillRect(x - 18, y - 4, 36, 8); ctx.fillRect(x - 4, y - 18, 8, 36);
+        ctx.strokeStyle = "#2b1e14"; ctx.lineWidth = 1.5; ctx.strokeRect(x - 18, y - 4, 36, 8);
       } else if (kind === "pont") {
-        ctx.fillStyle = "#5a4632"; ctx.fillRect(x - 16, y - 7, 32, 14);
-        ctx.strokeStyle = "#e0b35a"; ctx.lineWidth = 2; ctx.strokeRect(x - 16, y - 7, 32, 14);
+        ctx.fillStyle = "#5e4933"; ctx.fillRect(x - 20, y - 8, 40, 16);
+        ctx.fillStyle = "#8a6d4b"; ctx.fillRect(x - 18, y - 6, 36, 12);
+        ctx.strokeStyle = "#e0b35a"; ctx.lineWidth = 1.5; ctx.strokeRect(x - 20, y - 8, 40, 16);
       } else if (kind === "lisiere") {
-        ctx.fillStyle = "#2f5e2e"; ctx.fillRect(x - 14, y - 8, 12, 11); ctx.fillRect(x - 3, y - 12, 13, 12); ctx.fillRect(x + 5, y - 6, 11, 10);
+        drawTreeCluster(ctx, x - 20, y - 8, 1.2, theme);
+        drawTreeCluster(ctx, x - 4, y - 12, 1.35, theme);
+        drawTreeCluster(ctx, x + 10, y - 6, 1.1, theme);
       } else if (kind === "crete") {
-        ctx.strokeStyle = "#6e5335"; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(x - 14, y + 8); ctx.lineTo(x, y - 10); ctx.lineTo(x + 14, y + 8); ctx.stroke();
+        ctx.fillStyle = "#6e5539"; ctx.beginPath(); ctx.moveTo(x - 20, y + 9); ctx.lineTo(x, y - 12); ctx.lineTo(x + 20, y + 9); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "#2d2115"; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = "#e0b35a"; ctx.fillRect(x - 2, y - 14, 4, 6);
       } else {
-        ctx.fillStyle = "#7a5319"; ctx.fillRect(x - 12, y - 9, 24, 18);
+        ctx.fillStyle = "#6d573e"; ctx.fillRect(x - 18, y - 10, 36, 20);
+        ctx.fillStyle = "#9c3e32"; ctx.fillRect(x - 18, y - 12, 36, 5);
+        ctx.strokeStyle = "#261e16"; ctx.lineWidth = 1.5; ctx.strokeRect(x - 18, y - 12, 36, 22);
       }
       ctx.restore();
     }
@@ -1402,8 +1491,7 @@
         return { x, y, mission: m, idx };
       });
 
-      // Tracé d'état-major reliant les nœuds
-      ctx.strokeStyle = "rgba(43, 32, 19, 0.55)"; ctx.lineWidth = 2; ctx.setLineDash([7, 5]);
+      ctx.strokeStyle = "rgba(43, 32, 19, 0.58)"; ctx.lineWidth = 2; ctx.setLineDash([7, 5]);
       for (let i = 0; i < pts.length - 1; i++) {
         ctx.beginPath();
         ctx.moveTo(pts[i].x + pw * 0.22, pts[i].y);
@@ -1426,7 +1514,7 @@
         const cardH = 56;
         const cy = p.y - cardH / 2;
 
-        drawLandmarkPixel(ctx, m.landmark || "carrefour", p.x + cardW * 0.5, cy - 10);
+        drawLandmarkInScene(ctx, m.landmark || "carrefour", p.x + cardW * 0.5, cy - 12, theme);
 
         ctx.fillStyle = active ? "#fff7df" : "rgba(245, 233, 204, 0.96)";
         ctx.strokeStyle = active ? "#e0b35a" : (canAfford ? "#3b2c1a" : "#9c473e");
@@ -1635,7 +1723,7 @@
     function closeModal() { document.getElementById("modalBackdrop").classList.remove("open"); }
 
     function openSettingsModal() {
-      openModal("Paramètres", "Blindé Hangar v8.5 — Sauvegarde locale automatique", [
+      openModal("Paramètres", "Blindé Hangar v9.0 — Sauvegarde locale automatique", [
         { label: "Tester grésillement radio", meta: "SFX", onClick: () => { playSfx("radio_static"); showToast("Fréquence testée"); } },
         { label: "Réinitialiser la campagne", meta: "RESET", onClick: resetCampaign }
       ]);
