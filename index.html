@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#10131b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Blindé Hangar" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%2310131b'/%3E%3Crect x='24' y='104' width='132' height='26' rx='6' fill='%233d4652'/%3E%3Crect x='46' y='72' width='76' height='34' rx='8' fill='%236f7d85'/%3E%3Crect x='116' y='83' width='46' height='11' rx='3' fill='%238c99a3'/%3E%3Cpolygon points='84,80 88,89 98,89 90,95 93,104 84,98 75,104 78,95 70,89 80,89' fill='%23eef4fa'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Blind%C3%A9%20Hangar%20%E2%80%94%20M4A3E2%20Jumbo%22%2C%22short_name%22%3A%22Blind%C3%A9%20Hangar%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%2310131b%22%2C%22theme_color%22%3A%22%2310131b%22%7D" />
+  <title>Blindé Hangar — M4A3E2 Jumbo</title>
+  <style>
+    :root {
+      --bg: #0c0f16;
+      --panel: #141924;
+      --panel-2: #1b2230;
+      --border: #2a3346;
+      --text: #e6edf8;
+      --muted: #9fb0cc;
+      --ok: #64e388;
+      --warn: #ffd66b;
+      --danger: #ff6464;
+      --radio: #ffe49e;
+      --accent: #7aa6ff;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Menlo", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      padding-top: max(6px, env(safe-area-inset-top));
+      padding-bottom: max(8px, env(safe-area-inset-bottom));
+      padding-left: max(8px, env(safe-area-inset-left));
+      padding-right: max(8px, env(safe-area-inset-right));
+      gap: 7px;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .hud-top {
+      background: rgba(16, 19, 27, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .status-wrap { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .status-title { font-size: 12.5px; font-weight: 700; letter-spacing: 0.3px; color: var(--ok); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .status-title.mission { color: var(--warn); }
+    .status-title.pause, .status-title.gameover { color: var(--danger); }
+    .rank-sub { font-size: 9.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .res-line { font-size: 10.5px; font-weight: 700; color: var(--text); white-space: nowrap; text-align: right; }
+
+    .stage-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 220px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #131724;
+    }
+
+    canvas#hangarCanvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+
+    .hud-overlay {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      background: rgba(16, 19, 27, 0.9);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(159, 176, 204, 0.24);
+      border-radius: 11px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      pointer-events: none;
+    }
+
+    .bars-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px 10px; }
+    .bar-row { display: flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 700; min-width: 0; }
+    .bar-lbl { flex: 0 0 auto; color: var(--text); white-space: nowrap; }
+    .bar-track { flex: 1 1 auto; min-width: 24px; height: 6px; border-radius: 3px; background: #262b38; overflow: hidden; }
+    .bar-fill { display: block; height: 100%; border-radius: 3px; transition: width 0.25s ease; }
+    .crew-line { font-size: 9.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .radio-line { font-size: 10.5px; font-style: italic; color: var(--radio); line-height: 1.25; }
+    .radio-line.dead { color: #ff8e8e; }
+
+    .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; flex-shrink: 0; }
+
+    button.touch-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 11px 7px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    button.touch-btn:active { transform: scale(0.97); background: var(--panel-2); }
+    button.touch-btn.primary { background: #1f3356; border-color: #4674c4; color: #eef4ff; }
+    button.touch-btn.alert { background: #471d24; border-color: #c94c5e; color: #ffd9df; }
+    button.touch-btn.danger { background: #2d1419; border-color: #7c2d3b; color: #ff9aa8; }
+    button.touch-btn:disabled { opacity: 0.42; pointer-events: none; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 12, 0.8);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 10px;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      max-height: 84dvh;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head { padding: 12px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .modal-title { font-size: 13px; font-weight: 700; color: var(--text); }
+    .modal-close { background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 6px 10px; font-family: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .modal-body { padding: 10px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; -webkit-overflow-scrolling: touch; }
+    .modal-desc { font-size: 11px; color: var(--muted); line-height: 1.45; white-space: pre-line; margin-bottom: 4px; }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      line-height: 1.3;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .choice-btn:active { background: #273247; }
+    .choice-meta { font-size: 10px; color: var(--warn); white-space: nowrap; }
+
+    textarea.save-box { width: 100%; min-height: 110px; background: #0d1119; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px; font-family: inherit; font-size: 10.5px; resize: vertical; }
+    .pager { display: flex; gap: 7px; padding: 8px 12px 12px; border-top: 1px solid var(--border); }
+    .pager button { flex: 1; }
+
+    .toast {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-130%);
+      background: rgba(20, 25, 36, 0.96);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      z-index: 80;
+      transition: transform 0.22s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app">
+    <div class="hud-top">
+      <div class="status-wrap">
+        <div id="statusTitle" class="status-title">M4A3E2 JUMBO</div>
+        <div id="rankSub" class="rank-sub">Équipage vert · 0 missions</div>
+      </div>
+      <div id="resLine" class="res-line">PCS:28 RAT:24 XP:0</div>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="hangarCanvas"></canvas>
+      <div class="hud-overlay">
+        <div id="barsGrid" class="bars-grid"></div>
+        <div id="crewLine" class="crew-line">C:OK T:OK C:OK P:OK R:OK</div>
+        <div id="radioLine" class="radio-line">&gt; En attente d'ordres.</div>
+      </div>
+    </div>
+
+    <div id="controls" class="controls"></div>
+  </div>
+
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div id="modalTitle" class="modal-title">Titre</div>
+        <button id="modalClose" class="modal-close" type="button">Fermer</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+      <div id="modalPager" class="pager" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    const KEY = "blinde_hangar_v6";
+    const LEGACY_KEYS = ["blinde_hangar_v5", "blinde_hangar_v4", "blinde_hangar_v3", "blinde_hangar_v2", "jumbo_hangar_v1"];
+
+    const CFG = {
+      W: 84, H: 90,
+      MISSION_TIME_SCALE: 1.0,
+      MORTALITY_SCALE: 0.42,
+      DUEL_CHANCE_SCALE: 1.0,
+      LOW_ARMOR_THRESHOLD: 25,
+      VISUAL_DAMAGE_THRESHOLD: 45,
+      MOVE_COOLDOWN_MS: 10 * 60000,
+      PAGE_SIZE: 10
+    };
+
+    const RECRUIT_NAMES = [
+      "Miller", "Kowalski", "Brooks", "Vance", "Mercer", "Hayes",
+      "Carter", "Quinn", "Galloway", "Nolan", "Sutton", "Bauer",
+      "Doyle", "Keller", "Reyes", "Walsh", "Abbott", "Lindqvist"
+    ];
+
+    const SEASON_CAMO = [
+      { base: "#6f7d85", clair: "#b3c0c9", fonce: "#3e4850", plaque: "#8c99a3", star: "#e8eef2", mud: "#5a4a3a" },
+      { base: "#576e43", clair: "#7e9962", fonce: "#324325", plaque: "#688050", star: "#dfe5d8", mud: "#4d3c2a" },
+      { base: "#64693b", clair: "#8d9256", fonce: "#3c4022", plaque: "#757a45", star: "#e2decb", mud: "#5c4832" },
+      { base: "#765334", clair: "#a57950", fonce: "#452e1a", plaque: "#8a623f", star: "#e6dfd5", mud: "#4b3623" }
+    ];
+
+    const SCENARIO_BANKS = {
+      reco: [
+        {
+          id: "reco_carrefour", titre: "Carrefour sous surveillance", desc: "Deux axes se croisent devant une grange éventrée.",
+          choix: [
+            { label: "Avance discrète au point haut", bld: -3, mot: -2, chn: -2, munCost: 0, mor: 4, fat: 6, pcs: 5, mortBase: 0.02, flagAdd: null, msg: "Observatoire tenu sans alerter." },
+            { label: "Tir HE de sonde sur la haie", bld: -4, mot: -2, chn: -2, munCost: 8, mor: 6, fat: 7, pcs: 9, mortBase: 0.04, flagAdd: "depot_repere", msg: "Caisses repérées après balayage." },
+            { label: "Contournement par le ravin", bld: -1, mot: -8, chn: -8, munCost: 0, mor: -2, fat: 9, pcs: 0, mortBase: 0.02, flagAdd: "chenille_tendue", msg: "Passage long, barbotins tendus." },
+            { label: "Pause écoute moteur coupé", bld: 0, mot: -1, chn: 0, munCost: 0, mor: 3, fat: 3, pcs: 2, mortBase: 0.01, flagAdd: null, msg: "Écho de patrouille noté." }
+          ]
+        },
+        {
+          id: "reco_eclaireurs", titre: "Éclaireurs en lisière", desc: "Deux half-tracks légers sondent la lisière à 500m.",
+          choix: [
+            { label: "Rester figé dans l'ombre", bld: 0, mot: -1, chn: 0, munCost: 0, mor: 5, fat: 4, pcs: 4, mortBase: 0.01, flagAdd: null, msg: "Discrétion totale préservée." },
+            { label: "Rafale de .50 pour fixer", bld: -5, mot: -2, chn: -2, munCost: 5, mor: 7, fat: 6, pcs: 7, mortBase: 0.05, flagAdd: null, msg: "Éclaireurs repoussés vers l'est." },
+            { label: "Repli marche arrière fumée", bld: -2, mot: -4, chn: -3, munCost: 2, mor: -4, fat: 5, pcs: 0, mortBase: 0.02, flagAdd: "optiques_rayees", msg: "Décrochage propre, optiques souillées." }
+          ]
+        }
+      ],
+      combat: [
+        {
+          id: "combat_cible", titre: "Blindé ennemi en embuscade", desc: "Tourelle pivotée vers le Jumbo. Ordre de tir ?",
+          choix: [
+            { label: "Viser canon / mantelet", bld: -7, mot: -2, chn: -2, munCost: 9, mor: 8, fat: 8, pcs: 11, mortBase: 0.06, flagAdd: null, msg: "Optique adverse brisée, riposte coupée." },
+            { label: "AP sur glacis / caisse", bld: -13, mot: -4, chn: -3, munCost: 13, mor: 11, fat: 11, pcs: 17, mortBase: 0.13, flagAdd: "depot_repere", msg: "Impact lourd, épave signalée." },
+            { label: "HE sur chenilles", bld: -5, mot: -2, chn: -3, munCost: 9, mor: 5, fat: 7, pcs: 10, mortBase: 0.04, flagAdd: "chenille_tendue", msg: "Cible immobilisée sur place." },
+            { label: "Fumigènes & repositionnement", bld: -2, mot: -5, chn: -4, munCost: 3, mor: -5, fat: 6, pcs: 0, mortBase: 0.02, flagAdd: null, msg: "Rideau de fumée déployé." }
+          ]
+        }
+      ],
+      logistique: [
+        {
+          id: "log_pont", titre: "Chargement face au pont", desc: "Les caisses pèsent lourd et le tablier vibre.",
+          choix: [
+            { label: "Traverser à charge complète", bld: -5, mot: -7, chn: -11, munCost: 0, mor: 7, fat: 9, pcs: 15, mortBase: 0.05, flagAdd: "pont_fragile", msg: "Butin sauvé, pont fissuré." },
+            { label: "Deux rotations allégées", bld: -2, mot: -9, chn: -6, munCost: 0, mor: 2, fat: 13, pcs: 9, mortBase: 0.03, flagAdd: null, msg: "Livraison sûre mais épuisante." }
+          ]
+        }
+      ],
+      meteo: [
+        {
+          id: "meteo_visibilite", titre: "Visibilité coupée", desc: "Bourrasques, boue ou givre masquent les repères.",
+          choix: [
+            { label: "Cap au compas & radio", bld: -3, mot: -5, chn: -6, munCost: 0, mor: 5, fat: 9, pcs: 7, mortBase: 0.03, flagAdd: null, msg: "Axe tenu malgré la météo." },
+            { label: "Halte courte à l'abri", bld: -2, mot: -6, chn: -2, munCost: 0, mor: -4, fat: 5, pcs: 0, mortBase: 0.02, flagAdd: null, msg: "Attente d'une éclaircie." }
+          ]
+        }
+      ],
+      recrutement: [
+        {
+          id: "rec_selection", titre: "Sélection des remplaçants", desc: "Des hommes de relève attendent au poste avancé.",
+          choix: [
+            { label: "Intégrer les 2 (cadence rapide)", bld: 0, mot: -3, chn: -2, munCost: 0, mor: 6, fat: 8, pcs: 2, mortBase: 0.01, flagAdd: null, msg: "Relève bouclée." },
+            { label: "Briefing long à l'arrière", bld: 0, mot: -2, chn: -1, munCost: 0, mor: 10, fat: 4, pcs: 0, mortBase: 0.0, flagAdd: null, msg: "Équipage calme et cadré." }
+          ]
+        }
+      ]
+    };
+
+    const MISSIONS = [
+      { id: "reco_01", nom: "Reconnaissance avancée", min: 40, car: 14, mun: 5, risque: 0.16, pcs: [6,12], rat: [2,6], xp: 35, pack: "reco", msgs: ["Lisière sous tension.", "Traces fraîches notées.", "Repli discret."] },
+      { id: "reco_02", nom: "Reco profonde de flanc", min: 65, car: 20, mun: 8, risque: 0.24, pcs: [10,18], rat: [4,8], xp: 55, pack: "reco", msgs: ["Ligne de crête franchie.", "Carte mise à jour.", "Retour par le vallon."] },
+      { id: "esc_01", nom: "Escorte de convoi", min: 60, car: 18, mun: 12, risque: 0.22, pcs: [9,17], rat: [7,13], xp: 50, pack: "logistique", msgs: ["Camions en vue.", "Couverture latérale.", "Convoi livré."] },
+      { id: "log_01", nom: "Raid ravitaillement", min: 45, car: 12, mun: 4, risque: 0.14, pcs: [10,19], rat: [11,19], xp: 35, pack: "logistique", msgs: ["Caisses chargées.", "Route surveillée.", "Arrimage fini."] },
+      { id: "emb_01", nom: "Embuscade de bocage", min: 55, car: 16, mun: 20, risque: 0.28, pcs: [14,24], rat: [3,7], xp: 70, pack: "combat", msgs: ["Pièce à 400m.", "Première salve.", "Décrochage fumée."] },
+      { id: "prc_01", nom: "Percée blindée", min: 95, car: 26, mun: 26, risque: 0.36, pcs: [20,34], rat: [5,10], xp: 105, pack: "combat", msgs: ["Feu soutenu.", "Crête disputée.", "Percée tenue."] },
+      { id: "nui_01", nom: "Patrouille nocturne", min: 75, car: 18, mun: 10, risque: 0.26, pcs: [12,21], rat: [4,8], xp: 68, pack: "meteo", msgs: ["Noir absolu.", "Écoute active.", "Rôdeurs signalés."] },
+      { id: "met_01", nom: "[MÉTÉO] Bourbier de dégel", min: 60, car: 22, mun: 8, reqWeather: "wet", risque: 0.26, pcs: [14,24], rat: [4,9], xp: 66, pack: "meteo", msgs: ["Boue épaisse.", "Sortie humide."] },
+      { id: "flg_01", nom: "[FLAG] Pillage du dépôt repéré", min: 65, car: 18, mun: 12, reqFlag: "depot_repere", risque: 0.28, pcs: [26,42], rat: [16,26], xp: 105, pack: "logistique", msgs: ["Dépôt confirmé.", "Butin sécurisé."] },
+      { id: "rec_01", nom: "[RECRUTEMENT] Relève au dépôt arrière", min: 45, car: 14, mun: 4, reqMissingCrew: true, isRecruitMission: true, risque: 0.12, pcs: [4,10], rat: [2,6], xp: 45, pack: "recrutement", msgs: ["Briefing remplaçants.", "Équipage complet."] },
+      { id: "rec_02", nom: "[RECRUTEMENT] Collecte de renforts", min: 60, car: 16, mun: 5, reqMissingCrew: true, isRecruitMission: true, risque: 0.14, pcs: [6,12], rat: [3,7], xp: 55, pack: "recrutement", msgs: ["Recrues à bord.", "Retour hangar."] }
+    ];
+
+    const DUELS = [
+      {
+        id: "duel_panzer4", titre: "DUEL : Panzer IV en embuscade", desc: "Un Panzer IV surgit à 300m. Choisis ton tir :",
+        choix: [
+          { label: "Viser canon / tourelle", bld: -8, mot: -2, chn: -2, munCost: 8, mor: 8, fat: 8, pcs: 9, mortBase: 0.06, flagAdd: null, msg: "Tourelle bloquée !" },
+          { label: "AP sur glacis / caisse", bld: -14, mot: -4, chn: -3, munCost: 12, mor: 12, fat: 10, pcs: 16, mortBase: 0.12, flagAdd: "depot_repere", msg: "Pénétration nette !" },
+          { label: "Fumigènes & repli", bld: -3, mot: -4, chn: -4, munCost: 2, mor: -6, fat: 6, pcs: 0, mortBase: 0.02, flagAdd: "optiques_rayees", msg: "Désengagement propre." }
+        ]
+      }
+    ];
+
+    const alea = n => Math.floor(Math.random() * n);
+    const pick = arr => arr[alea(arr.length)];
+    const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, Math.round(v)));
+
+    let soundEnabled = false;
+    let audioCtx = null;
+    function playTone(freq = 520, dur = 0.07, type = "square", gainVal = 0.03) {
+      if (!soundEnabled) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type; osc.frequency.value = freq; gain.gain.value = gainVal;
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    function getRank(st) {
+      if (st.missionsOk >= 25 || st.xp >= 1800) return "As du Jumbo";
+      if (st.missionsOk >= 12 || st.xp >= 850) return "Vétéran du Bocage";
+      if (st.missionsOk >= 4 || st.xp >= 250) return "Équipage aguerri";
+      return "Équipage vert";
+    }
+
+    function getEnvContext(ts = Date.now()) {
+      const dt = new Date(ts);
+      const h = dt.getHours();
+      const saison = Math.floor(((dt.getMonth() + 1) % 12) / 3);
+      const [lever, coucher] = [[8, 17], [7, 20], [6, 21], [7, 19]][saison];
+      const mom = (h < lever - 1 || h >= coucher + 1) ? 3 : h < lever + 1 ? 0 : h >= coucher - 1 ? 2 : 1;
+      return { saison, mom };
+    }
+
+    function nouveauJeu(now = Date.now()) {
+      return {
+        bld: 100, mot: 100, chn: 100, car: 100, mun: 100,
+        pcs: 28, rat: 24, xp: 0, missionsOk: 0,
+        lastTs: now, lastMoveTs: 0, mission: null, lastDebrief: null,
+        incidentsQueue: [], flags: [], historyByMission: {},
+        crewSpots: [0, 1, 2, 3, 4], gameOver: false,
+        log: ["Jumbo prêt (Web v6.3).", "Radio en veille."], radioMsg: "En attente d'ordres.",
+        crew: [
+          { id: "chef", poste: "Chef", nom: "Chef", vivant: true, mor: 88, fat: 12, xp: 0 },
+          { id: "tireur", poste: "Tireur", nom: "Tireur", vivant: true, mor: 88, fat: 12, xp: 0 },
+          { id: "chargeur", poste: "Chargeur", nom: "Chargeur", vivant: true, mor: 88, fat: 12, xp: 0 },
+          { id: "pilote", poste: "Pilote", nom: "Pilote", vivant: true, mor: 88, fat: 12, xp: 0 },
+          { id: "radio", poste: "Radio", nom: "Radio", vivant: true, mor: 88, fat: 12, xp: 0 }
+        ]
+      };
+    }
+
+    function normaliserEtat(raw, now = Date.now()) {
+      const base = nouveauJeu(now);
+      const st = { ...base, ...(raw || {}) };
+      st.incidentsQueue = Array.isArray(raw?.incidentsQueue) ? raw.incidentsQueue.slice(0, 5) : [];
+      st.flags = Array.isArray(raw?.flags) ? raw.flags : [];
+      st.historyByMission = (raw?.historyByMission && typeof raw.historyByMission === "object") ? raw.historyByMission : {};
+      st.crewSpots = Array.isArray(raw?.crewSpots) && raw.crewSpots.length === 5 ? raw.crewSpots : base.crewSpots;
+      st.log = Array.isArray(raw?.log) && raw.log.length ? raw.log.slice(0, 8) : base.log;
+      st.crew = Array.isArray(raw?.crew) && raw.crew.length === 5 ? raw.crew.map((m, i) => ({ ...base.crew[i], ...m })) : base.crew;
+      return st;
+    }
+
+    function chargerEtat(now = Date.now()) {
+      try { const raw = localStorage.getItem(KEY); if (raw) return normaliserEtat(JSON.parse(raw), now); } catch (_) {}
+      for (const k of LEGACY_KEYS) {
+        try { const old = localStorage.getItem(k); if (old) { const m = normaliserEtat(JSON.parse(old), now); sauverEtat(m); return m; } } catch (_) {}
+      }
+      return nouveauJeu(now);
+    }
+
+    function sauverEtat(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (_) {} }
+
+    let state = chargerEtat();
+    let meteo = { code: -1, temp: null };
+    let forcePreviewTank = false;
+    let toastTimer = null;
+    let animFrameId = null;
+    let lastAnimTs = 0;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    const vivants = st => st.crew.filter(m => m.vivant);
+    const morts = st => st.crew.filter(m => !m.vivant);
+    const estVivant = (st, id) => !!st.crew.find(m => m.id === id)?.vivant;
+    const hasFlag = (st, f) => (st.flags || []).includes(f);
+    const addFlag = (st, f) => { if (f && !(st.flags || []).includes(f)) (st.flags = st.flags || []).push(f); };
+    const removeFlag = (st, f) => { st.flags = (st.flags || []).filter(x => x !== f); };
+    const ajouterLog = (st, txt) => { st.log.unshift(txt); if (st.log.length > 8) st.log.pop(); };
+    const missionEnPause = st => !!(st.mission && (st.mission.paused || st.incidentsQueue.length > 0));
+
+    function mettreEnPause(st, reasonMsg) {
+      if (!st.mission || st.mission.paused) return;
+      st.mission.paused = true; st.mission.pausedAt = Date.now();
+      if (reasonMsg) st.radioMsg = reasonMsg;
+    }
+
+    function reprendreMission(st, now = Date.now()) {
+      if (!st.mission || !st.mission.paused) return;
+      const delta = Math.max(0, now - (st.mission.pausedAt || now));
+      st.mission.fin += delta;
+      if (st.mission.nextMsgTs) st.mission.nextMsgTs += delta;
+      if (st.mission.nextReqTs) st.mission.nextReqTs += delta;
+      st.mission.paused = false; st.mission.pausedAt = null;
+    }
+
+    function choisirScenarioMission(st, mission) {
+      const bank = SCENARIO_BANKS[mission.pack] || SCENARIO_BANKS.reco;
+      const lastId = st.historyByMission?.[mission.id];
+      const pool = bank.length > 1 ? bank.filter(s => s.id !== lastId) : bank;
+      const chosen = pick(pool);
+      st.historyByMission[mission.id] = chosen.id;
+      return chosen;
+    }
+
+    function mettreAJourSpotsEquipage(st, now = Date.now()) {
+      if (st.mission || st.gameOver) return;
+      if (now - (st.lastMoveTs || 0) < CFG.MOVE_COOLDOWN_MS && Array.isArray(st.crewSpots)) return;
+      const used = new Set();
+      st.crewSpots = st.crew.map((m, i) => {
+        if (!m.vivant) return -1;
+        if (m.id === "radio" && !used.has(5) && Math.random() < 0.7) { used.add(5); return 5; }
+        const dispo = [0,1,2,3,4,5].filter(idx => !used.has(idx));
+        const p = dispo.length ? pick(dispo) : (i % 6);
+        used.add(p); return p;
+      });
+      st.lastMoveTs = now;
+    }
+
+    function verifierGameOver(st) {
+      if (vivants(st).length < 2) {
+        st.gameOver = true; st.mission = null; st.radioMsg = "ÉQUIPAGE DÉCIMÉ — RESET REQUIS";
+        if (!st.log[0]?.startsWith("GAME OVER")) ajouterLog(st, "GAME OVER : moins de 2 survivants.");
+        return true;
+      }
+      return false;
+    }
+
+    function recruterMembres(st, count = 1) {
+      const used = new Set(st.crew.map(m => m.nom));
+      let n = 0;
+      for (const slot of morts(st)) {
+        if (n >= count) break;
+        const pool = RECRUIT_NAMES.filter(x => !used.has(x));
+        const nom = pool.length ? pick(pool) : `${slot.poste} II`;
+        used.add(nom); slot.vivant = true; slot.nom = nom; slot.mor = 75; slot.fat = 25; n++;
+      }
+      return n;
+    }
+
+    function avancerTemps(st, now = Date.now()) {
+      if (verifierGameOver(st)) return;
+      const hrs = Math.max(0, (now - st.lastTs) / 3600000);
+      st.lastTs = now;
+      const neige = (meteo.code >= 71 && meteo.code <= 77) || meteo.code === 85 || meteo.code === 86;
+      const pluie = (meteo.code >= 51 && meteo.code <= 67) || (meteo.code >= 80 && meteo.code <= 82) || meteo.code >= 95;
+
+      if (hrs >= 0.25 && !st.mission && !st.gameOver) {
+        const malus = (pluie || neige ? 1.5 : 1.0) + (hasFlag(st, "fuite_huile") ? 0.6 : 0);
+        st.mot = clamp(st.mot - hrs * 0.9 * malus);
+        st.chn = clamp(st.chn - hrs * 0.65 * malus);
+        st.crew.forEach(m => { if (m.vivant) { m.fat = clamp(m.fat - hrs * 3.5); m.mor = clamp(m.mor - hrs * (pluie || neige ? 0.5 : 0.15)); } });
+      }
+
+      if (st.mission && missionEnPause(st)) { st.mission.paused = true; if (!st.mission.pausedAt) st.mission.pausedAt = now; return; }
+
+      if (st.mission && now < st.mission.fin) {
+        if (now >= (st.mission.nextReqTs || 0) && st.mission.reqsDone < 2) {
+          const req = choisirScenarioMission(st, st.mission);
+          st.incidentsQueue.push(req); st.mission.reqsDone++; st.mission.nextReqTs = now + 18 * 60000;
+          mettreEnPause(st, estVivant(st, "radio") ? `PAUSE — ${req.titre}` : "PAUSE — Requête en attente");
+          playTone(760, 0.12, "triangle", 0.04); showToast(`Pause : ${req.titre}`); return;
+        }
+        if (st.mission.pack === "combat" && !st.mission.duelDone && Math.random() < 0.28 * CFG.DUEL_CHANCE_SCALE) {
+          const duel = pick(DUELS);
+          st.incidentsQueue.push(duel); st.mission.duelDone = true;
+          mettreEnPause(st, estVivant(st, "radio") ? `PAUSE — ${duel.titre}` : "PAUSE — Duel en attente");
+          playTone(880, 0.14, "sawtooth", 0.035); showToast(`Duel : ${duel.titre}`); return;
+        }
+        if (estVivant(st, "radio") && now >= st.mission.nextMsgTs) {
+          const m = st.mission.msgs[st.mission.msgIdx % st.mission.msgs.length];
+          st.radioMsg = m; ajouterLog(st, "RADIO : " + m); st.mission.msgIdx++; st.mission.nextMsgTs = now + 10 * 60000;
+        }
+      }
+
+      if (st.mission && now >= st.mission.fin) {
+        const mi = st.mission;
+        const roll = Math.random();
+        const issue = roll < 0.18 ? "critique" : roll < 0.58 ? "mitigee" : "reussie";
+        const mult = (estVivant(st, "tireur") ? 1.05 : 0.78) * (estVivant(st, "chargeur") ? 1.0 : 0.88) * (issue === "reussie" ? 1.2 : issue === "mitigee" ? 0.9 : 0.55);
+        const pcsGain = Math.round((alea(mi.pcs[1] - mi.pcs[0] + 1) + mi.pcs[0]) * mult);
+        const ratGain = Math.round((alea(mi.rat[1] - mi.rat[0] + 1) + mi.rat[0]) * mult);
+        const xpGain = Math.round(mi.xp * (issue === "critique" ? 0.6 : 1));
+        const deg = issue === "critique" ? 16 : issue === "mitigee" ? 8 : 3;
+        const dBld = Math.round(deg * (hasFlag(st, "pont_fragile") ? 1.15 : 1));
+        const dMot = Math.round(deg * 0.65 * (hasFlag(st, "fuite_huile") ? 1.25 : 1));
+        const dChn = Math.round(deg * 0.7 * (hasFlag(st, "chenille_tendue") ? 1.25 : 1));
+        st.bld = clamp(st.bld - dBld); st.mot = clamp(st.mot - dMot); st.chn = clamp(st.chn - dChn);
+        st.pcs += pcsGain; st.rat += ratGain; st.xp += xpGain; st.missionsOk++;
+        st.crew.forEach(m => { if (m.vivant) { m.mor = clamp(m.mor + (issue === "reussie" ? 7 : issue === "mitigee" ? -4 : -12)); m.fat = clamp(m.fat + (issue === "critique" ? 18 : 11)); m.xp += mi.xp; } });
+        let recruitsGain = 0;
+        if (mi.isRecruitMission) { recruitsGain = recruterMembres(st, issue === "critique" ? 1 : 2); ajouterLog(st, `RECRUTEMENT : ${recruitsGain} recrue(s).`); }
+        let lossTxt = "Aucune perte";
+        if (!mi.isRecruitMission && Math.random() < mi.risque * (issue === "critique" ? 0.42 : 0.08) * CFG.MORTALITY_SCALE && vivants(st).length > 0) {
+          const vic = pick(vivants(st)); vic.vivant = false; lossTxt = `${vic.nom} (${vic.poste}) tombé`; ajouterLog(st, `PERTE : ${lossTxt}.`);
+        }
+        if (mi.id === "flg_01") removeFlag(st, "depot_repere");
+        st.lastDebrief = { nom: mi.nom, issue, pcsGain, ratGain, xpGain, dBld, dMot, dChn, lossTxt, recruitsGain };
+        ajouterLog(st, `${mi.nom} [${issue.toUpperCase()}] +${pcsGain} PCS / +${ratGain} RAT`);
+        st.mission = null; mettreAJourSpotsEquipage(st, now); playTone(issue === "reussie" ? 660 : 340, 0.15, "triangle", 0.04); verifierGameOver(st);
+      }
+      mettreAJourSpotsEquipage(st, now);
+    }
+
+    async function fetchMeteo() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(async pos => {
+        try {
+          const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pos.coords.latitude.toFixed(2)}&longitude=${pos.coords.longitude.toFixed(2)}&current=weather_code,temperature_2m`);
+          if (!res.ok) return;
+          const j = await res.json();
+          meteo = { code: j.current.weather_code, temp: Math.round(j.current.temperature_2m) };
+          renderHud(state, Date.now());
+        } catch (_) {}
+      }, () => {}, { timeout: 5000, maximumAge: 1800000 });
+    }
+
+    function drawCanvas(st, now = Date.now()) {
+      const canvas = document.getElementById("hangarCanvas");
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const pw = Math.max(1, Math.round(rect.width * dpr));
+      const ph = Math.max(1, Math.round(rect.height * dpr));
+      if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      const { saison, mom } = getEnvContext(now);
+      const enMission = !!st.mission && !forcePreviewTank;
+      const radioOk = estVivant(st, "radio");
+      const neige = (meteo.code >= 71 && meteo.code <= 77) || meteo.code === 85 || meteo.code === 86;
+      const pluie = (meteo.code >= 51 && meteo.code <= 67) || (meteo.code >= 80 && meteo.code <= 82) || meteo.code >= 95;
+      const lampe = mom === 2 || mom === 3;
+      const mur = ["#252836", "#2f3442", "#251f33", "#131724"][mom];
+      const murClair = ["#3a3f52", "#474d61", "#3e344e", "#21273a"][mom];
+      const murOmbre = ["#1b1e29", "#232733", "#1b1626", "#0d101a"][mom];
+      ctx.fillStyle = mur; ctx.fillRect(0, 0, pw, ph);
+      const s = Math.min(pw / CFG.W, ph / CFG.H);
+      const offsetX = (pw - CFG.W * s) / 2, offsetY = (ph - CFG.H * s) / 2;
+      const r = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(Math.floor(offsetX + x * s), Math.floor(offsetY + y * s), Math.ceil(w * s), Math.ceil(h * s)); };
+      const rond = (x, y, R, col) => { for (let d = -R; d <= R; d++) { const l = Math.round(Math.sqrt(R * R - d * d)); r(x - l, y + d, 2 * l + 1, 1, col); } };
+      const topFill = Math.ceil(offsetY / s) + 2;
+      for (let x = 2; x < CFG.W; x += 16) { r(x, -topFill, 2, 70 + topFill, murClair); r(x + 2, -topFill, 1, 70 + topFill, murOmbre); }
+      r(-20, 8, CFG.W + 40, 2, "#161820"); r(-20, 26, CFG.W + 40, 2, "#161820"); r(-20, 32, CFG.W + 40, 1, murClair);
+      r(41, 28, 1, 5, "#14161d"); r(39, 33, 5, 2, lampe ? "#ffe184" : "#3a3f4d");
+      if (lampe) { rond(41, 35, 4, "#fff2b2"); r(36, 37, 11, 2, "#f7dc88"); r(33, 39, 17, 2, "#d8b463"); }
+      r(10, 33, 46, 11, ["#8c6b86", "#4d7aa8", "#473c73", "#0d1229"][mom]);
+      r(10, 44, 46, 8, ["#c48b9f", "#739ec4", "#6e5c94", "#182242"][mom]);
+      r(10, 52, 46, 5, ["#e3b8a6", "#a8c6dc", "#9c7c8c", "#263252"][mom]);
+      r(10, 57, 46, 13, saison === 0 && neige ? "#d6e2ef" : "#344736");
+      for (let x = 11; x < 55; x += 3) r(x, 57 - (2 + ((x * 7) % 4)), 3, 2 + ((x * 7) % 4), saison === 0 && neige ? "#4a5d66" : "#263628");
+      const tick = Math.floor(now / 160);
+      if (neige) for (let i = 0; i < 24; i++) r(11 + ((i * 9 + tick) % 44), 34 + ((i * 7 + tick * 2) % 34), 1, 1, "#ffffff");
+      if (pluie) for (let i = 0; i < 26; i++) r(11 + ((i * 7) % 44), 34 + ((i * 11 + tick * 4) % 34), 1, 2, "#b8d7f5");
+      r(9, 32, 48, 2, "#171921"); r(9, 32, 2, 38, "#171921"); r(55, 32, 2, 38, "#171921");
+      r(-20, 70, CFG.W + 40, 24, "#353842"); r(-20, 70, CFG.W + 40, 2, "#5e6475");
+      r(3, 61, 6, 9, "#4f5c3a"); r(56, 65, 3, 5, "#3b4652");
+      if (!enMission) {
+        const tx = 14, ty = 37, camo = SEASON_CAMO[saison] || SEASON_CAMO[3];
+        r(15, 71, 35, 2, "#1c1f27");
+        const jumbo = (dx, dy, uni) => {
+          const t = (a, b, w, h, col) => r(tx + a + dx, ty + b + dy, w, h, uni || col);
+          const { base, clair, fonce, plaque, star, mud } = camo;
+          t(9, 4, 1, 13, "#6b7380"); t(10, 12, 8, 2, fonce); t(14, 15, 5, 2, clair);
+          t(8, 18, 15, 5, base); t(14, 19, 1, 3, star); t(13, 20, 3, 1, star); t(22, 18, 3, 5, fonce);
+          t(25, 20, 12, 1, clair); t(25, 21, 12, 2, base); t(2, 22, 6, 3, mud);
+          t(2, 25, 29, 2, base); t(2, 27, 30, 1, plaque); t(1, 30, 32, 3, "#17141d");
+          [5, 14, 23].forEach(bx => { t(bx, 30, 2, 3, plaque); t(bx + 4, 30, 2, 3, plaque); });
+        };
+        [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(d => jumbo(d[0], d[1], "#181520"));
+        jumbo(0, 0);
+        if (st.mot < CFG.VISUAL_DAMAGE_THRESHOLD || hasFlag(st, "fuite_huile")) {
+          const d = Math.sin(now / 450) * 1.2;
+          rond(tx + 5 + d, ty + 18, 2, "#767985"); rond(tx + 4 - d, ty + 13, 3, "#565963");
+        }
+        const spots = [[1, 63], [53, 63], [7, 72], [53, 72], [62, 65], [66, 65]];
+        st.crew.forEach((m, i) => {
+          if (!m.vivant) return;
+          const [px, py] = spots[((st.crewSpots[i] ?? i) % spots.length + spots.length) % spots.length];
+          r(px, py, 3, 2, "#2f3d22"); r(px, py + 2, 3, 2, "#f0b68c"); r(px, py + 4, 3, 4, "#586e37");
+        });
+      }
+      r(60, 66, 18, 2, "#6e4c30"); r(65, 60, 9, 6, "#2a2e38");
+      r(66, 61, 4, 2, radioOk ? (Math.sin(now / 350) > 0 ? "#8cffaa" : "#44c96b") : "#ff4a4a");
+      r(73, 53, 1, 7, "#b5b8c2");
+    }
+
+    function renderHud(st, now = Date.now()) {
+      const enPause = missionEnPause(st);
+      const radioOk = estVivant(st, "radio");
+      const statusEl = document.getElementById("statusTitle");
+      const remMin = st.mission ? Math.max(1, Math.ceil((st.mission.fin - now) / 60000)) : 0;
+      statusEl.className = "status-title" + (st.gameOver || enPause ? " pause" : st.mission ? " mission" : "");
+      statusEl.textContent = st.gameOver ? "GAME OVER — RESET" : enPause ? `PAUSE (${st.incidentsQueue.length})` : st.mission ? `MISSION (${remMin}m)` : forcePreviewTank ? "APERÇU JUMBO" : "M4A3E2 JUMBO";
+      document.getElementById("rankSub").textContent = `${getRank(st)} · ${st.missionsOk} missions`;
+      document.getElementById("resLine").textContent = `PCS:${st.pcs} RAT:${st.rat} XP:${st.xp}`;
+      const morM = Math.round(vivants(st).reduce((a, b) => a + b.mor, 0) / Math.max(1, vivants(st).length));
+      const fatM = Math.round(vivants(st).reduce((a, b) => a + b.fat, 0) / Math.max(1, vivants(st).length));
+      const bars = [["BLD", st.bld, false], ["CAR", st.car, false], ["FAT", fatM, true], ["MOT", st.mot, false], ["MUN", st.mun, false], ["CHN", st.chn, false], ["MOR", morM, false]];
+      document.getElementById("barsGrid").innerHTML = bars.map(([lbl, val, inv]) => {
+        const v = clamp(val);
+        const col = inv ? (v <= 35 ? "#64e388" : v <= 65 ? "#f5c249" : "#f25c5c") : (v >= 60 ? "#64e388" : v >= 30 ? "#f5c249" : "#f25c5c");
+        return `<div class="bar-row"><span class="bar-lbl">${lbl} ${String(v).padStart(3, " ")}%</span><span class="bar-track"><span class="bar-fill" style="width:${v}%;background:${col};"></span></span></div>`;
+      }).join("");
+      document.getElementById("crewLine").textContent = st.crew.map(m => `${m.poste[0]}:${m.vivant ? "OK" : "HS"}`).join(" ") + (meteo.temp !== null ? ` | ${meteo.temp}°C` : "");
+      const radioEl = document.getElementById("radioLine");
+      radioEl.textContent = `> ${st.radioMsg}`; radioEl.className = radioOk ? "radio-line" : "radio-line dead";
+    }
+
+    function renderControls(st) {
+      const c = document.getElementById("controls");
+      const btns = st.gameOver
+        ? [{ label: "Nouvelle partie", cls: "primary", onClick: resetCampaign }, { label: "Journal", cls: "", onClick: openCrewModal }, { label: "Sauvegarde", cls: "", onClick: openSaveModal }]
+        : st.incidentsQueue.length > 0
+          ? [{ label: `Répondre (${st.incidentsQueue.length})`, cls: "alert primary", onClick: openIncidentModal }, { label: "Équipage", cls: "", onClick: openCrewModal }, { label: "Sauvegarde", cls: "", onClick: openSaveModal }]
+          : st.mission
+            ? [{ label: "Équipage", cls: "", onClick: openCrewModal }, { label: forcePreviewTank ? "Sortie" : "Aperçu", cls: "", onClick: togglePreview }, { label: "Sauvegarde", cls: "", onClick: openSaveModal }]
+            : [
+                { label: "Missions", cls: "primary", onClick: openMissionCategories },
+                { label: "Atelier", cls: "", onClick: openWorkshopModal },
+                { label: "Ravitaillement", cls: "", onClick: openSupplyModal },
+                { label: "Équipage", cls: "", onClick: openCrewModal },
+                { label: st.lastDebrief ? "Débrief" : (forcePreviewTank ? "Hangar" : "Aperçu"), cls: "", onClick: st.lastDebrief ? openDebriefModal : togglePreview },
+                { label: "Options / Reset", cls: "danger", onClick: openOptionsModal }
+              ];
+      c.innerHTML = "";
+      btns.forEach(b => { const el = document.createElement("button"); el.type = "button"; el.className = `touch-btn ${b.cls}`; el.textContent = b.label; el.addEventListener("click", b.onClick); c.appendChild(el); });
+    }
+
+    function togglePreview() { forcePreviewTank = !forcePreviewTank; renderHud(state, Date.now()); renderControls(state); }
+    function openModal(title, desc, items, pager = null, customNode = null) {
+      document.getElementById("modalTitle").textContent = title;
+      const body = document.getElementById("modalBody"); body.innerHTML = "";
+      if (desc) { const d = document.createElement("div"); d.className = "modal-desc"; d.textContent = desc; body.appendChild(d); }
+      if (customNode) body.appendChild(customNode);
+      items.forEach(item => {
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "choice-btn"; btn.disabled = !!item.disabled;
+        const left = document.createElement("span"); left.textContent = item.label; btn.appendChild(left);
+        if (item.meta) { const right = document.createElement("span"); right.className = "choice-meta"; right.textContent = item.meta; btn.appendChild(right); }
+        if (item.onClick) btn.addEventListener("click", item.onClick);
+        body.appendChild(btn);
+      });
+      const pagerEl = document.getElementById("modalPager");
+      if (pager && pager.length) { pagerEl.style.display = "flex"; pagerEl.innerHTML = ""; pager.forEach(p => { const pb = document.createElement("button"); pb.type = "button"; pb.className = "touch-btn"; pb.textContent = p.label; pb.addEventListener("click", p.onClick); pagerEl.appendChild(pb); }); }
+      else { pagerEl.style.display = "none"; pagerEl.innerHTML = ""; }
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+    function closeModal() { document.getElementById("modalBackdrop").classList.remove("open"); }
+
+    function openMissionCategories() {
+      const filtres = [["all", "Toutes"], ["reco", "Reconnaissance"], ["combat", "Combat"], ["logistique", "Logistique"], ["meteo", "Météo"], ["recrutement", "Recrutement & Flags"]];
+      openModal("Catégorie de mission", `CAR:${state.car}% MUN:${state.mun}%`, filtres.map(([key, label]) => ({ label, onClick: () => openMissionPage(key, 0) })));
+    }
+
+    function openMissionPage(cat, page) {
+      const { mom } = getEnvContext();
+      const neige = (meteo.code >= 71 && meteo.code <= 77) || meteo.code === 85 || meteo.code === 86;
+      const pluie = (meteo.code >= 51 && meteo.code <= 67) || (meteo.code >= 80 && meteo.code <= 82) || meteo.code >= 95;
+      const dispo = MISSIONS.filter(m => {
+        if (m.reqFlag && !hasFlag(state, m.reqFlag)) return false;
+        if (m.reqMissingCrew && morts(state).length === 0) return false;
+        if (m.reqWeather === "wet" && !pluie) return false;
+        if (m.reqWeather === "snow" && !neige) return false;
+        if (m.reqNightOrWet && !(mom === 3 || pluie || neige)) return false;
+        return cat === "all" ? true : cat === "recrutement" ? (m.pack === "recrutement" || !!m.reqFlag) : m.pack === cat;
+      });
+      const totalPages = Math.max(1, Math.ceil(dispo.length / CFG.PAGE_SIZE));
+      const safePage = ((page % totalPages) + totalPages) % totalPages;
+      const slice = dispo.slice(safePage * CFG.PAGE_SIZE, (safePage + 1) * CFG.PAGE_SIZE);
+      const items = slice.map(m => {
+        const mins = Math.max(10, Math.round(m.min * CFG.MISSION_TIME_SCALE));
+        return { label: m.nom, meta: `${mins}m · -${m.car}C -${m.mun}M`, disabled: state.car < m.car || state.mun < m.mun, onClick: () => launchMission(m, mins) };
+      });
+      const pager = [{ label: "Catégories", onClick: openMissionCategories }];
+      if (totalPages > 1) {
+        pager.push({ label: "← Préc.", onClick: () => openMissionPage(cat, safePage - 1) });
+        pager.push({ label: "Suiv. →", onClick: () => openMissionPage(cat, safePage + 1) });
+      }
+      openModal(`Missions ${safePage + 1}/${totalPages}`, null, items, pager);
+    }
+
+    function launchMission(m, mins) {
+      const now = Date.now();
+      state.car = clamp(state.car - m.car); state.mun = clamp(state.mun - m.mun); forcePreviewTank = false;
+      state.mission = { ...m, debut: now, fin: now + mins * 60000, nextMsgTs: now + 4 * 60000, nextReqTs: now + Math.max(3, Math.round(mins * 0.35)) * 60000, msgIdx: 0, reqsDone: 0, duelDone: false, paused: false, pausedAt: null };
+      state.radioMsg = m.msgs[0]; ajouterLog(state, `Départ : ${m.nom} (${mins} min).`);
+      sauverEtat(state); closeModal(); renderHud(state, now); renderControls(state); showToast(`${m.nom} lancée`);
+    }
+
+    function openIncidentModal() {
+      const inc = state.incidentsQueue[0]; if (!inc) return;
+      openModal(`${inc.titre} (PAUSE)`, inc.desc, inc.choix.map(ch => ({
+        label: ch.label, meta: `-${ch.munCost} MUN`,
+        onClick: () => {
+          state.mun = clamp(state.mun - ch.munCost); state.bld = clamp(state.bld + ch.bld); state.mot = clamp(state.mot + ch.mot); state.chn = clamp(state.chn + ch.chn); state.pcs += ch.pcs || 0;
+          addFlag(state, ch.flagAdd); state.radioMsg = ch.msg; ajouterLog(state, `[${inc.titre}] ${ch.msg}`);
+          state.incidentsQueue.shift(); if (state.incidentsQueue.length === 0) reprendreMission(state);
+          verifierGameOver(state); sauverEtat(state); closeModal(); renderHud(state, Date.now()); renderControls(state);
+        }
+      })));
+    }
+
+    function openWorkshopModal() {
+      openModal(`Atelier (PCS : ${state.pcs})`, null, [
+        { label: "Blindage +25%", meta: "9 PCS", disabled: state.pcs < 9, onClick: () => { state.bld = clamp(state.bld + 25); state.pcs -= 9; finishAction(); } },
+        { label: "Moteur +25%", meta: "9 PCS", disabled: state.pcs < 9, onClick: () => { state.mot = clamp(state.mot + 25); state.pcs -= 9; finishAction(); } },
+        { label: "Chenilles +30%", meta: "7 PCS", disabled: state.pcs < 7, onClick: () => { state.chn = clamp(state.chn + 30); state.pcs -= 7; finishAction(); } }
+      ]);
+    }
+
+    function openSupplyModal() {
+      openModal(`Ravitaillement (RAT : ${state.rat})`, null, [
+        { label: "Plein carburant", meta: "6 RAT", disabled: state.rat < 6, onClick: () => { state.car = 100; state.rat -= 6; finishAction(); } },
+        { label: "Stock munitions", meta: "7 RAT", disabled: state.rat < 7, onClick: () => { state.mun = 100; state.rat -= 7; finishAction(); } },
+        { label: "Renfort d'urgence", meta: "12 RAT · 6 PCS", disabled: morts(state).length === 0 || state.rat < 12 || state.pcs < 6, onClick: () => { state.rat -= 12; state.pcs -= 6; recruterMembres(state, 1); finishAction(); } }
+      ]);
+    }
+
+    function openCrewModal() {
+      openModal("Équipage & Journal", state.crew.map(m => `${m.poste}: ${m.vivant ? `${m.nom} (MOR ${m.mor}% FAT ${m.fat}%)` : "HS"}`).join("\n") + "\n\n" + state.log.join("\n"), []);
+    }
+
+    function openDebriefModal() {
+      const d = state.lastDebrief; if (!d) return togglePreview();
+      openModal(`Débrief — ${d.nom}`, `Issue : ${d.issue}\nGains : +${d.pcsGain} PCS · +${d.ratGain} RAT · +${d.xpGain} XP\nÉquipage : ${d.lossTxt}`, [{ label: "Aperçu Jumbo", onClick: () => { closeModal(); togglePreview(); } }]);
+    }
+
+    function openSaveModal() {
+      const ta = document.createElement("textarea"); ta.className = "save-box"; ta.value = JSON.stringify(state);
+      openModal("Sauvegarde JSON", "Copie ou colle un JSON puis importe.", [
+        { label: "Copier", onClick: async () => { try { await navigator.clipboard.writeText(ta.value); showToast("JSON copié"); } catch (_) {} } },
+        { label: "Importer", onClick: () => { try { state = normaliserEtat(JSON.parse(ta.value)); sauverEtat(state); closeModal(); renderHud(state, Date.now()); renderControls(state); showToast("Importé"); } catch (_) { showToast("JSON invalide"); } } }
+      ], null, ta);
+    }
+
+    function openOptionsModal() {
+      openModal("Options", `Grade : ${getRank(state)}`, [
+        { label: `Audio : ${soundEnabled ? "ON" : "OFF"}`, onClick: () => { soundEnabled = !soundEnabled; closeModal(); } },
+        { label: "Sauvegarde JSON", onClick: openSaveModal },
+        { label: "Reset forcé", meta: "RESET", onClick: resetCampaign }
+      ]);
+    }
+
+    function resetCampaign() { state = nouveauJeu(); forcePreviewTank = false; sauverEtat(state); closeModal(); renderHud(state, Date.now()); renderControls(state); showToast("Reset OK"); }
+    function finishAction() { sauverEtat(state); closeModal(); renderHud(state, Date.now()); renderControls(state); showToast("Mis à jour"); }
+
+    function tickTime() { const now = Date.now(); avancerTemps(state, now); sauverEtat(state); renderHud(state, now); renderControls(state); }
+    function animLoop(ts) {
+      if (document.hidden) { animFrameId = null; return; }
+      if (ts - lastAnimTs >= 140) { lastAnimTs = ts; drawCanvas(state, Date.now()); }
+      animFrameId = requestAnimationFrame(animLoop);
+    }
+    function startAnim() { if (!animFrameId && !document.hidden) animFrameId = requestAnimationFrame(animLoop); }
+
+    document.getElementById("hangarCanvas").addEventListener("click", () => { if (state.incidentsQueue.length > 0) openIncidentModal(); else togglePreview(); });
+    document.getElementById("modalClose").addEventListener("click", closeModal);
+    document.getElementById("modalBackdrop").addEventListener("click", e => { if (e.target.id === "modalBackdrop") closeModal(); });
+    window.addEventListener("resize", () => drawCanvas(state, Date.now()));
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) { tickTime(); startAnim(); } else if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; } });
+
+    tickTime(); drawCanvas(state, Date.now()); fetchMeteo(); startAnim(); setInterval(tickTime, 30000);
+  })();
+  </script>
+</body>
+</html>
