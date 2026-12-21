@@ -78,13 +78,18 @@
     }
     .tab-btn {
       appearance: none; border: 0; border-right: 1px solid var(--border); background: #1d1914;
-      color: var(--muted); font-family: inherit; font-size: 10.5px; font-weight: 700; padding: 9px 6px; cursor: pointer;
+      color: var(--muted); font-family: inherit; font-size: 10.5px; font-weight: 700; padding: 9px 6px;
+      cursor: pointer; transition: background 0.2s ease, color 0.2s ease;
     }
     .tab-btn:last-child { border-right: 0; }
     .tab-btn.active { background: linear-gradient(180deg, #3a3126, #28221a); color: var(--warn); box-shadow: inset 0 -2px 0 var(--accent); }
 
     .viewport { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-    .canvas-zone { position: relative; flex: 1 1 auto; min-height: 0; background: #131724; }
+    .canvas-zone {
+      position: relative; flex: 1 1 auto; min-height: 0; background: #131724;
+      transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .canvas-zone.view-enter { opacity: 0.72; transform: translateY(6px); }
     canvas#sceneCanvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
 
     .map-overlay-bar {
@@ -93,8 +98,10 @@
     .map-overlay-bar.visible { display: flex; }
     .chip-btn {
       appearance: none; border: 1px solid var(--border); background: rgba(31, 26, 20, 0.92); color: var(--text);
-      border-radius: 3px; padding: 4px 8px; font-family: inherit; font-size: 9.5px; font-weight: 700; cursor: pointer;
+      border-radius: 3px; padding: 4px 8px; font-family: inherit; font-size: 9.5px; font-weight: 700;
+      cursor: pointer; transition: transform 0.14s ease, background 0.18s ease;
     }
+    .chip-btn:active { transform: scale(0.95); }
     .chip-btn.active { background: var(--parchment); color: #1f1912; border-color: #fff0cc; }
 
     .hud-overlay {
@@ -108,9 +115,7 @@
       padding: 6px 9px; display: flex; flex-direction: column; gap: 4px; pointer-events: auto;
     }
 
-    .mission-prog {
-      display: none; align-items: center; gap: 7px; font-size: 8.8px; font-weight: 700; color: var(--warn);
-    }
+    .mission-prog { display: none; align-items: center; gap: 7px; font-size: 8.8px; font-weight: 700; color: var(--warn); }
     .mission-prog.visible { display: flex; }
     .prog-track { flex: 1 1 auto; height: 5px; background: #120f0c; border: 1px solid #4a3f32; overflow: hidden; }
     .prog-fill { display: block; height: 100%; background: linear-gradient(90deg, #d4a64a, #68d37c); transition: width 0.3s ease; }
@@ -134,8 +139,9 @@
       background: rgba(35, 30, 24, 0.88); backdrop-filter: blur(5px); color: var(--text);
       font-family: inherit; font-size: 10px; font-weight: 700; padding: 9px 5px; min-height: 38px;
       cursor: pointer; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      transition: transform 0.14s ease, background 0.18s ease;
     }
-    .dock-btn:active { transform: scale(0.97); background: rgba(58, 49, 38, 0.92); }
+    .dock-btn:active { transform: scale(0.95); background: rgba(58, 49, 38, 0.92); }
     .dock-btn.primary { background: rgba(74, 56, 26, 0.92); border-color: var(--warn); color: #ffe9ad; }
     .dock-btn.alert { background: rgba(96, 33, 30, 0.92); border-color: var(--danger); color: #ffe0dd; }
     .dock-btn.danger { background: rgba(48, 20, 20, 0.9); border-color: #8f3b38; color: #ffaba5; }
@@ -144,8 +150,13 @@
     .barracks-panel {
       display: none; flex: 1 1 auto; overflow-y: auto; padding: 9px 9px 155px; gap: 7px; flex-direction: column;
       background: repeating-linear-gradient(0deg, #1b1713 0px, #1b1713 24px, #181410 25px); -webkit-overflow-scrolling: touch;
+      animation: panelFade 0.22s ease;
     }
     .barracks-panel.visible { display: flex; }
+    @keyframes panelFade {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     .soldier-card {
       background: linear-gradient(180deg, #2d261e, #211c16); border: 1px solid var(--border);
@@ -166,12 +177,15 @@
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(6, 5, 4, 0.8); display: none;
       align-items: flex-end; justify-content: center; padding: 8px; padding-bottom: max(10px, env(safe-area-inset-bottom)); z-index: 50;
+      opacity: 0; transition: opacity 0.2s ease;
     }
-    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.open { display: flex; opacity: 1; }
     .modal {
       width: 100%; max-width: 560px; max-height: 78dvh; background: #231e18;
       border: 2px solid var(--border); border-radius: 6px; display: flex; flex-direction: column; overflow: hidden;
+      transform: translateY(18px); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    .modal-backdrop.open .modal { transform: translateY(0); }
     .modal-head {
       padding: 10px 12px; background: #191511; border-bottom: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -187,13 +201,15 @@
       width: 100%; text-align: left; background: #2d261e; border: 1px solid var(--border); color: var(--text);
       border-radius: 4px; padding: 10px 11px; font-family: inherit; font-size: 11px; cursor: pointer;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      transition: transform 0.12s ease, background 0.16s ease;
     }
+    .choice-btn:active { transform: scale(0.98); background: #3b3227; }
     .choice-meta { font-size: 9.5px; color: var(--warn); white-space: nowrap; }
 
     .toast {
       position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%) translateY(-140%);
       background: #231e18; border: 1px solid var(--accent); color: var(--warn); padding: 7px 13px; border-radius: 4px;
-      font-size: 10px; font-weight: 700; z-index: 80; transition: transform 0.2s ease; max-width: 92vw;
+      font-size: 10px; font-weight: 700; z-index: 80; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); max-width: 92vw;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
@@ -265,7 +281,7 @@
 
   <script>
   (() => {
-    const STORAGE_KEY = "blinde_hangar_v70";
+    const STORAGE_KEY = "blinde_hangar_v71";
     const CFG = {
       W: 96, H: 92,
       MISSION_TIME_SCALE: 1.0,
@@ -273,7 +289,7 @@
       DUEL_CHANCE_SCALE: 1.0,
       LOW_ARMOR_THRESHOLD: 25,
       VISUAL_DAMAGE_THRESHOLD: 45,
-      PAGE_SIZE: 9
+      PAGE_SIZE: 8
     };
 
     const RECRUIT_NAMES = [
@@ -297,17 +313,20 @@
       recrutement: { name: "Arrière-base", status: "Sécurisé", fuelMult: 0.85, duelBoost: -0.08 }
     };
 
+    const MAP_THEMES = [
+      { name: "Dalle Nord — Bocage", paper: "#dfd0a6", paperDark: "#c5b07c", wood: "#6e9b56", road: "#8b3a30", rail: "#383430", river: "#497fa8" },
+      { name: "Dalle Est — Crêtes", paper: "#d9c293", paperDark: "#b59866", wood: "#5d874b", road: "#96462b", rail: "#2f2c29", river: "#3e6f99" },
+      { name: "Dalle Sud — Vallée", paper: "#e3d6ad", paperDark: "#c9b584", wood: "#77a35e", road: "#7c4234", rail: "#3a3632", river: "#548cb5" },
+      { name: "Dalle Ouest — Canal", paper: "#d4c39a", paperDark: "#ad9669", wood: "#648f56", road: "#853d34", rail: "#32302d", river: "#37729c" },
+      { name: "Dalle Arrière — Relève", paper: "#e5d9b5", paperDark: "#ccb98c", wood: "#7ca666", road: "#7d4a35", rail: "#3e3a36", river: "#4c85ad" }
+    ];
+
     const SCENARIO_BANKS = {
       reco: [
         { id: "reco_carrefour", titre: "Carrefour sous surveillance", desc: "Deux axes se croisent devant une grange éventrée.", choix: [
           { label: "Avance discrète au point haut", bld: -3, mot: -2, chn: -2, munCost: 0, mor: 4, fat: 6, pcs: 5, mortBase: 0.02, flagAdd: null, msg: "Observatoire tenu sans alerter." },
           { label: "Tir HE de sonde sur la haie", bld: -4, mot: -2, chn: -2, munCost: 8, mor: 6, fat: 7, pcs: 9, mortBase: 0.04, flagAdd: "depot_repere", msg: "Caisses repérées après balayage." },
           { label: "Contournement par le ravin", bld: -1, mot: -8, chn: -8, munCost: 0, mor: -2, fat: 9, pcs: 0, mortBase: 0.02, flagAdd: "chenille_tendue", msg: "Passage long, barbotins tendus." }
-        ]},
-        { id: "reco_eclaireurs", titre: "Éclaireurs en lisière", desc: "Deux half-tracks légers sondent la lisière à 500m.", choix: [
-          { label: "Rester figé dans l'ombre", bld: 0, mot: -1, chn: 0, munCost: 0, mor: 5, fat: 4, pcs: 4, mortBase: 0.01, flagAdd: null, msg: "Discrétion totale préservée." },
-          { label: "Rafale de .50 pour fixer", bld: -5, mot: -2, chn: -2, munCost: 5, mor: 7, fat: 6, pcs: 7, mortBase: 0.05, flagAdd: null, msg: "Éclaireurs repoussés vers l'est." },
-          { label: "Repli marche arrière fumée", bld: -2, mot: -4, chn: -3, munCost: 2, mor: -4, fat: 5, pcs: 0, mortBase: 0.02, flagAdd: "optiques_rayees", msg: "Décrochage propre, optiques souillées." }
         ]}
       ],
       combat: [
@@ -338,55 +357,55 @@
     };
 
     const MISSIONS = [
-      { id: "reco_01", nom: "Reconnaissance avancée", min: 40, car: 14, mun: 5, risque: 0.16, pcs: [6,12], rat: [2,6], xp: 35, pack: "reco", x: 0.22, y: 0.26, msgs: ["Lisière sous tension.", "Jumelles levées.", "Repli discret."] },
-      { id: "reco_02", nom: "Reco profonde de flanc", min: 65, car: 20, mun: 8, risque: 0.24, pcs: [10,18], rat: [4,8], xp: 55, pack: "reco", x: 0.14, y: 0.36, msgs: ["Crête franchie.", "Éclaireurs repérés.", "Retour vallon."] },
-      { id: "reco_03", nom: "Sondage du carrefour 14", min: 50, car: 15, mun: 7, risque: 0.21, pcs: [9,15], rat: [3,6], xp: 48, pack: "reco", x: 0.34, y: 0.22, msgs: ["Croisement vide.", "Douilles au sol.", "Cap hangar."] },
-      { id: "reco_04", nom: "Observation des crêtes", min: 55, car: 16, mun: 4, risque: 0.17, pcs: [8,14], rat: [2,6], xp: 45, pack: "reco", x: 0.45, y: 0.18, msgs: ["Vue dégagée.", "Convoi relevé.", "Descente prudente."] },
-      { id: "reco_05", nom: "Patrouille de lisière", min: 35, car: 10, mun: 4, risque: 0.12, pcs: [5,10], rat: [3,6], xp: 28, pack: "reco", x: 0.28, y: 0.48, msgs: ["Ronde haies.", "RAS.", "Rentrons."] },
-      { id: "reco_06", nom: "Liaison PC avancée", min: 40, car: 13, mun: 3, risque: 0.13, pcs: [5,11], rat: [4,8], xp: 34, pack: "reco", x: 0.38, y: 0.62, msgs: ["Plis remis.", "Relais confirmé.", "Retour en ordre."] },
-      { id: "reco_07", nom: "Glissement sous futaie", min: 70, car: 18, mun: 10, risque: 0.25, pcs: [14,24], rat: [6,12], xp: 74, pack: "reco", x: 0.19, y: 0.56, msgs: ["Branches sur glacis.", "Clairière évitée.", "Sortie bois."] },
-      { id: "reco_08", nom: "Infiltration de vallée", min: 85, car: 22, mun: 14, risque: 0.30, pcs: [18,30], rat: [8,14], xp: 90, pack: "reco", x: 0.12, y: 0.72, msgs: ["Brume épaisse.", "Silence radio.", "Zone franchie."] },
-      { id: "esc_01", nom: "Escorte de convoi", min: 60, car: 18, mun: 12, risque: 0.22, pcs: [9,17], rat: [7,13], xp: 50, pack: "logistique", x: 0.56, y: 0.52, msgs: ["Camions en vue.", "Allure serrée.", "Convoi livré."] },
-      { id: "esc_02", nom: "Escorte munitions", min: 85, car: 24, mun: 16, risque: 0.30, pcs: [12,22], rat: [12,20], xp: 75, pack: "logistique", x: 0.68, y: 0.44, msgs: ["Remorques sensibles.", "Freins chauds.", "Dépôt atteint."] },
-      { id: "esc_03", nom: "Escorte sanitaire", min: 55, car: 16, mun: 6, risque: 0.16, pcs: [6,12], rat: [10,18], xp: 46, pack: "logistique", x: 0.48, y: 0.74, msgs: ["Ambulances en file.", "Axe dégagé.", "Relève ok."] },
-      { id: "esc_04", nom: "Protection de génie", min: 70, car: 20, mun: 14, risque: 0.26, pcs: [14,24], rat: [6,11], xp: 66, pack: "logistique", x: 0.62, y: 0.68, msgs: ["Sapeurs au travail.", "Poutres posées.", "Repli Jumbo."] },
-      { id: "esc_05", nom: "Convoi d'arrière-ligne", min: 50, car: 14, mun: 6, risque: 0.15, pcs: [7,13], rat: [9,16], xp: 42, pack: "logistique", x: 0.76, y: 0.78, msgs: ["Route secondaire.", "RAS poste 3.", "Retour."] },
-      { id: "log_01", nom: "Raid ravitaillement", min: 45, car: 12, mun: 4, risque: 0.14, pcs: [10,19], rat: [11,19], xp: 35, pack: "logistique", x: 0.82, y: 0.60, msgs: ["Dépôt ouvert.", "Caisses chargées.", "Arrimage fini."] },
-      { id: "log_02", nom: "Récupération en ferme", min: 55, car: 15, mun: 6, risque: 0.18, pcs: [12,21], rat: [13,22], xp: 48, pack: "logistique", x: 0.74, y: 0.32, msgs: ["Cour dégagée.", "Fûts embarqués.", "Cap arrière."] },
-      { id: "log_03", nom: "Coup de main à la gare", min: 75, car: 20, mun: 14, risque: 0.28, pcs: [16,28], rat: [14,24], xp: 78, pack: "logistique", x: 0.88, y: 0.46, msgs: ["Wagons fouillés.", "Chargement lourd.", "Exfiltration."] },
-      { id: "log_04", nom: "Récupération sur épave", min: 60, car: 18, mun: 8, risque: 0.26, pcs: [22,34], rat: [3,7], xp: 76, pack: "logistique", x: 0.63, y: 0.27, msgs: ["Châssis abandonné.", "Optiques démontées.", "Pièces arrimées."] },
-      { id: "dep_01", nom: "Sortie dépannage", min: 55, car: 20, mun: 5, risque: 0.18, pcs: [16,28], rat: [2,6], xp: 52, pack: "logistique", x: 0.52, y: 0.36, msgs: ["Treuil en charge.", "Extraction limite.", "Retour."] },
-      { id: "dep_02", nom: "Extraction blindé lourd", min: 75, car: 26, mun: 8, risque: 0.27, pcs: [22,36], rat: [3,7], xp: 76, pack: "logistique", x: 0.41, y: 0.42, msgs: ["Câbles doublés.", "Sortie fossé.", "Retour lent."] },
-      { id: "dep_03", nom: "Sauvetage en fossé", min: 50, car: 18, mun: 4, risque: 0.17, pcs: [14,24], rat: [3,6], xp: 46, pack: "logistique", x: 0.33, y: 0.78, msgs: ["Ancrage posé.", "Dégagement ok.", "Cap hangar."] },
-      { id: "emb_01", nom: "Embuscade de bocage", min: 55, car: 16, mun: 20, risque: 0.28, pcs: [14,24], rat: [3,7], xp: 70, pack: "combat", x: 0.25, y: 0.31, msgs: ["Pièce à 400m.", "Première salve.", "Décrochage."] },
-      { id: "emb_02", nom: "Embuscade en haie creuse", min: 60, car: 16, mun: 22, risque: 0.30, pcs: [15,26], rat: [3,8], xp: 76, pack: "combat", x: 0.36, y: 0.34, msgs: ["Cible verrouillée.", "Éclats glacis.", "Voie ouverte."] },
-      { id: "emb_03", nom: "Interception routière", min: 50, car: 15, mun: 18, risque: 0.27, pcs: [13,22], rat: [4,8], xp: 68, pack: "combat", x: 0.59, y: 0.20, msgs: ["Colonne détectée.", "Salve courte.", "Repli discret."] },
-      { id: "emb_04", nom: "Piège du verger", min: 65, car: 18, mun: 24, risque: 0.32, pcs: [17,28], rat: [4,9], xp: 82, pack: "combat", x: 0.71, y: 0.16, msgs: ["Mouvement latéral.", "Impact maîtrisé.", "Secteur nettoyé."] },
-      { id: "prc_01", nom: "Percée blindée", min: 95, car: 26, mun: 26, risque: 0.36, pcs: [20,34], rat: [5,10], xp: 105, pack: "combat", x: 0.81, y: 0.23, msgs: ["Feu soutenu.", "Crête disputée.", "Percée tenue."] },
-      { id: "prc_02", nom: "Percée sur axe principal", min: 105, car: 28, mun: 30, risque: 0.38, pcs: [24,38], rat: [5,11], xp: 115, pack: "combat", x: 0.90, y: 0.29, msgs: ["AP chargé.", "Brèche ouverte.", "Consolidation."] },
-      { id: "prc_03", nom: "Ruade sur ligne avancée", min: 90, car: 26, mun: 24, risque: 0.35, pcs: [19,32], rat: [4,9], xp: 100, pack: "combat", x: 0.85, y: 0.38, msgs: ["Appui rapproché.", "Fumée épaisse.", "Objectif pris."] },
-      { id: "app_01", nom: "Tir d'appui / harcèlement", min: 70, car: 16, mun: 24, risque: 0.28, pcs: [14,25], rat: [3,8], xp: 85, pack: "combat", x: 0.49, y: 0.28, msgs: ["Salves rapides.", "Tube chaud.", "Retour."] },
-      { id: "app_02", nom: "Pilonnage de flanc", min: 65, car: 15, mun: 22, risque: 0.26, pcs: [13,23], rat: [3,7], xp: 78, pack: "combat", x: 0.21, y: 0.42, msgs: ["HE efficace.", "Ligne de mire.", "Retour."] },
-      { id: "app_03", nom: "Appui contre-batterie", min: 60, car: 14, mun: 20, risque: 0.25, pcs: [13,22], rat: [4,9], xp: 72, pack: "combat", x: 0.65, y: 0.39, msgs: ["Hausse calculée.", "Impact signalé.", "Mission bouclée."] },
-      { id: "chs_01", nom: "Chasse au canon AC", min: 80, car: 22, mun: 24, risque: 0.34, pcs: [22,36], rat: [4,9], xp: 100, pack: "combat", x: 0.77, y: 0.52, msgs: ["Duel court.", "Pièce neutralisée.", "Cap hangar."] },
-      { id: "chs_02", nom: "Duel de lisière (chars)", min: 90, car: 24, mun: 28, risque: 0.37, pcs: [24,40], rat: [4,9], xp: 112, pack: "combat", x: 0.91, y: 0.56, msgs: ["Échange vif.", "Victoire au canon.", "Retour."] },
-      { id: "chs_03", nom: "Traque de chasseur de chars", min: 85, car: 22, mun: 26, risque: 0.35, pcs: [23,38], rat: [4,8], xp: 106, pack: "combat", x: 0.89, y: 0.71, msgs: ["Manœuvre flanc.", "Tir précis.", "Repli sûr."] },
-      { id: "def_01", nom: "Défense de carrefour", min: 65, car: 12, mun: 22, risque: 0.30, pcs: [14,24], rat: [5,10], xp: 78, pack: "combat", x: 0.43, y: 0.56, msgs: ["Barricades tenues.", "Rechargement vif.", "Relève PC."] },
-      { id: "def_02", nom: "Tenue de cote 112", min: 80, car: 14, mun: 26, risque: 0.33, pcs: [18,30], rat: [5,10], xp: 94, pack: "combat", x: 0.55, y: 0.64, msgs: ["Hauteur disputée.", "Ligne intacte.", "Fin de garde."] },
-      { id: "def_03", nom: "Coup de main arrière-ligne", min: 70, car: 22, mun: 18, risque: 0.32, pcs: [18,30], rat: [8,15], xp: 88, pack: "combat", x: 0.70, y: 0.83, msgs: ["Dépôt surpris.", "Exfiltration.", "Retour."] },
-      { id: "def_04", nom: "Nettoyage de bois", min: 75, car: 20, mun: 22, risque: 0.32, pcs: [16,28], rat: [5,10], xp: 86, pack: "combat", x: 0.24, y: 0.67, msgs: ["Abattis en face.", "Secteur propre.", "Retour."] },
-      { id: "def_05", nom: "Couverture d'infanterie", min: 55, car: 14, mun: 18, risque: 0.24, pcs: [11,20], rat: [5,10], xp: 64, pack: "combat", x: 0.58, y: 0.85, msgs: ["Appui .50 et 75.", "Nid réduit.", "Retour."] },
-      { id: "nui_01", nom: "Patrouille nocturne", min: 75, car: 18, mun: 10, risque: 0.26, pcs: [12,21], rat: [4,8], xp: 68, pack: "meteo", x: 0.16, y: 0.83, msgs: ["Noir absolu.", "Écoute active.", "Retour."] },
-      { id: "nui_02", nom: "Guet nocturne avancé", min: 65, car: 14, mun: 8, risque: 0.22, pcs: [10,18], rat: [4,8], xp: 58, pack: "meteo", x: 0.31, y: 0.15, msgs: ["Poste écoute.", "Veille tenue.", "Aube proche."] },
-      { id: "nui_03", nom: "Infiltration de nuit", min: 85, car: 22, mun: 12, risque: 0.31, pcs: [16,28], rat: [6,12], xp: 88, pack: "meteo", x: 0.93, y: 0.17, msgs: ["Feux masqués.", "Passage étroit.", "Sortie ok."] },
-      { id: "met_01", nom: "[MÉTÉO] Bourbier de dégel", min: 60, car: 22, mun: 8, reqWeather: "wet", risque: 0.26, pcs: [14,24], rat: [4,9], xp: 66, pack: "meteo", x: 0.40, y: 0.86, msgs: ["Boue épaisse.", "Première engagée.", "Sortie humide."] },
-      { id: "met_02", nom: "[MÉTÉO] Route verglacée", min: 55, car: 16, mun: 8, reqWeather: "snow", risque: 0.25, pcs: [12,22], rat: [5,10], xp: 64, pack: "meteo", x: 0.54, y: 0.14, msgs: ["Verglas noir.", "Freinage doux.", "Convoi sûr."] },
-      { id: "met_03", nom: "[MÉTÉO] Brouillard de canal", min: 70, car: 18, mun: 14, reqNightOrWet: true, risque: 0.28, pcs: [15,26], rat: [6,12], xp: 74, pack: "meteo", x: 0.10, y: 0.52, msgs: ["Nappe épaisse.", "Compas seul.", "Passage bouclé."] },
-      { id: "flg_01", nom: "[FLAG] Pillage du dépôt repéré", min: 65, car: 18, mun: 12, reqFlag: "depot_repere", risque: 0.28, pcs: [26,42], rat: [16,26], xp: 105, pack: "logistique", x: 0.72, y: 0.66, msgs: ["Dépôt confirmé.", "Butin sécurisé.", "Retour."] },
-      { id: "flg_02", nom: "[FLAG] Sécurisation du pont", min: 75, car: 20, mun: 20, reqFlag: "pont_fragile", risque: 0.34, pcs: [20,32], rat: [8,14], xp: 105, pack: "combat", x: 0.47, y: 0.47, msgs: ["Tablier fissuré.", "Pont validé.", "Retour."] },
-      { id: "flg_03", nom: "[FLAG] Déminage du flanc", min: 60, car: 16, mun: 10, reqFlag: "flanc_mine", risque: 0.27, pcs: [18,30], rat: [6,12], xp: 88, pack: "reco", x: 0.18, y: 0.18, msgs: ["Sonde active.", "Flanc rouvert.", "Retour."] },
-      { id: "rec_01", nom: "[RECRUTEMENT] Relève au dépôt arrière", min: 45, car: 14, mun: 4, reqMissingCrew: true, isRecruitMission: true, risque: 0.12, pcs: [4,10], rat: [2,6], xp: 45, pack: "recrutement", x: 0.84, y: 0.86, msgs: ["Briefing relève.", "Équipage complet.", "Retour."] },
-      { id: "rec_02", nom: "[RECRUTEMENT] Collecte de renforts", min: 60, car: 16, mun: 5, reqMissingCrew: true, isRecruitMission: true, risque: 0.14, pcs: [6,12], rat: [3,7], xp: 55, pack: "recrutement", x: 0.94, y: 0.84, msgs: ["Livrets vérifiés.", "Recrues à bord.", "Retour."] }
+      { id: "reco_01", nom: "Reconnaissance avancée", min: 40, car: 14, mun: 5, risque: 0.16, pcs: [6,12], rat: [2,6], xp: 35, pack: "reco", msgs: ["Lisière sous tension.", "Jumelles levées.", "Repli discret."] },
+      { id: "reco_02", nom: "Reco profonde de flanc", min: 65, car: 20, mun: 8, risque: 0.24, pcs: [10,18], rat: [4,8], xp: 55, pack: "reco", msgs: ["Crête franchie.", "Éclaireurs repérés.", "Retour vallon."] },
+      { id: "reco_03", nom: "Sondage du carrefour 14", min: 50, car: 15, mun: 7, risque: 0.21, pcs: [9,15], rat: [3,6], xp: 48, pack: "reco", msgs: ["Croisement vide.", "Douilles au sol.", "Cap hangar."] },
+      { id: "reco_04", nom: "Observation des crêtes", min: 55, car: 16, mun: 4, risque: 0.17, pcs: [8,14], rat: [2,6], xp: 45, pack: "reco", msgs: ["Vue dégagée.", "Convoi relevé.", "Descente prudente."] },
+      { id: "reco_05", nom: "Patrouille de lisière", min: 35, car: 10, mun: 4, risque: 0.12, pcs: [5,10], rat: [3,6], xp: 28, pack: "reco", msgs: ["Ronde haies.", "RAS.", "Rentrons."] },
+      { id: "reco_06", nom: "Liaison PC avancée", min: 40, car: 13, mun: 3, risque: 0.13, pcs: [5,11], rat: [4,8], xp: 34, pack: "reco", msgs: ["Plis remis.", "Relais confirmé.", "Retour en ordre."] },
+      { id: "reco_07", nom: "Glissement sous futaie", min: 70, car: 18, mun: 10, risque: 0.25, pcs: [14,24], rat: [6,12], xp: 74, pack: "reco", msgs: ["Branches sur glacis.", "Clairière évitée.", "Sortie bois."] },
+      { id: "reco_08", nom: "Infiltration de vallée", min: 85, car: 22, mun: 14, risque: 0.30, pcs: [18,30], rat: [8,14], xp: 90, pack: "reco", msgs: ["Brume épaisse.", "Silence radio.", "Zone franchie."] },
+      { id: "esc_01", nom: "Escorte de convoi", min: 60, car: 18, mun: 12, risque: 0.22, pcs: [9,17], rat: [7,13], xp: 50, pack: "logistique", msgs: ["Camions en vue.", "Allure serrée.", "Convoi livré."] },
+      { id: "esc_02", nom: "Escorte munitions", min: 85, car: 24, mun: 16, risque: 0.30, pcs: [12,22], rat: [12,20], xp: 75, pack: "logistique", msgs: ["Remorques sensibles.", "Freins chauds.", "Dépôt atteint."] },
+      { id: "esc_03", nom: "Escorte sanitaire", min: 55, car: 16, mun: 6, risque: 0.16, pcs: [6,12], rat: [10,18], xp: 46, pack: "logistique", msgs: ["Ambulances en file.", "Axe dégagé.", "Relève ok."] },
+      { id: "esc_04", nom: "Protection de génie", min: 70, car: 20, mun: 14, risque: 0.26, pcs: [14,24], rat: [6,11], xp: 66, pack: "logistique", msgs: ["Sapeurs au travail.", "Poutres posées.", "Repli Jumbo."] },
+      { id: "esc_05", nom: "Convoi d'arrière-ligne", min: 50, car: 14, mun: 6, risque: 0.15, pcs: [7,13], rat: [9,16], xp: 42, pack: "logistique", msgs: ["Route secondaire.", "RAS poste 3.", "Retour."] },
+      { id: "log_01", nom: "Raid ravitaillement", min: 45, car: 12, mun: 4, risque: 0.14, pcs: [10,19], rat: [11,19], xp: 35, pack: "logistique", msgs: ["Dépôt ouvert.", "Caisses chargées.", "Arrimage fini."] },
+      { id: "log_02", nom: "Récupération en ferme", min: 55, car: 15, mun: 6, risque: 0.18, pcs: [12,21], rat: [13,22], xp: 48, pack: "logistique", msgs: ["Cour dégagée.", "Fûts embarqués.", "Cap arrière."] },
+      { id: "log_03", nom: "Coup de main à la gare", min: 75, car: 20, mun: 14, risque: 0.28, pcs: [16,28], rat: [14,24], xp: 78, pack: "logistique", msgs: ["Wagons fouillés.", "Chargement lourd.", "Exfiltration."] },
+      { id: "log_04", nom: "Récupération sur épave", min: 60, car: 18, mun: 8, risque: 0.26, pcs: [22,34], rat: [3,7], xp: 76, pack: "logistique", msgs: ["Châssis abandonné.", "Optiques démontées.", "Pièces arrimées."] },
+      { id: "dep_01", nom: "Sortie dépannage", min: 55, car: 20, mun: 5, risque: 0.18, pcs: [16,28], rat: [2,6], xp: 52, pack: "logistique", msgs: ["Treuil en charge.", "Extraction limite.", "Retour."] },
+      { id: "dep_02", nom: "Extraction blindé lourd", min: 75, car: 26, mun: 8, risque: 0.27, pcs: [22,36], rat: [3,7], xp: 76, pack: "logistique", msgs: ["Câbles doublés.", "Sortie fossé.", "Retour lent."] },
+      { id: "dep_03", nom: "Sauvetage en fossé", min: 50, car: 18, mun: 4, risque: 0.17, pcs: [14,24], rat: [3,6], xp: 46, pack: "logistique", msgs: ["Ancrage posé.", "Dégagement ok.", "Cap hangar."] },
+      { id: "emb_01", nom: "Embuscade de bocage", min: 55, car: 16, mun: 20, risque: 0.28, pcs: [14,24], rat: [3,7], xp: 70, pack: "combat", msgs: ["Pièce à 400m.", "Première salve.", "Décrochage."] },
+      { id: "emb_02", nom: "Embuscade en haie creuse", min: 60, car: 16, mun: 22, risque: 0.30, pcs: [15,26], rat: [3,8], xp: 76, pack: "combat", msgs: ["Cible verrouillée.", "Éclats glacis.", "Voie ouverte."] },
+      { id: "emb_03", nom: "Interception routière", min: 50, car: 15, mun: 18, risque: 0.27, pcs: [13,22], rat: [4,8], xp: 68, pack: "combat", msgs: ["Colonne détectée.", "Salve courte.", "Repli discret."] },
+      { id: "emb_04", nom: "Piège du verger", min: 65, car: 18, mun: 24, risque: 0.32, pcs: [17,28], rat: [4,9], xp: 82, pack: "combat", msgs: ["Mouvement latéral.", "Impact maîtrisé.", "Secteur nettoyé."] },
+      { id: "prc_01", nom: "Percée blindée", min: 95, car: 26, mun: 26, risque: 0.36, pcs: [20,34], rat: [5,10], xp: 105, pack: "combat", msgs: ["Feu soutenu.", "Crête disputée.", "Percée tenue."] },
+      { id: "prc_02", nom: "Percée sur axe principal", min: 105, car: 28, mun: 30, risque: 0.38, pcs: [24,38], rat: [5,11], xp: 115, pack: "combat", msgs: ["AP chargé.", "Brèche ouverte.", "Consolidation."] },
+      { id: "prc_03", nom: "Ruade sur ligne avancée", min: 90, car: 26, mun: 24, risque: 0.35, pcs: [19,32], rat: [4,9], xp: 100, pack: "combat", msgs: ["Appui rapproché.", "Fumée épaisse.", "Objectif pris."] },
+      { id: "app_01", nom: "Tir d'appui / harcèlement", min: 70, car: 16, mun: 24, risque: 0.28, pcs: [14,25], rat: [3,8], xp: 85, pack: "combat", msgs: ["Salves rapides.", "Tube chaud.", "Retour."] },
+      { id: "app_02", nom: "Pilonnage de flanc", min: 65, car: 15, mun: 22, risque: 0.26, pcs: [13,23], rat: [3,7], xp: 78, pack: "combat", msgs: ["HE efficace.", "Ligne de mire.", "Retour."] },
+      { id: "app_03", nom: "Appui contre-batterie", min: 60, car: 14, mun: 20, risque: 0.25, pcs: [13,22], rat: [4,9], xp: 72, pack: "combat", msgs: ["Hausse calculée.", "Impact signalé.", "Mission bouclée."] },
+      { id: "chs_01", nom: "Chasse au canon AC", min: 80, car: 22, mun: 24, risque: 0.34, pcs: [22,36], rat: [4,9], xp: 100, pack: "combat", msgs: ["Duel court.", "Pièce neutralisée.", "Cap hangar."] },
+      { id: "chs_02", nom: "Duel de lisière (chars)", min: 90, car: 24, mun: 28, risque: 0.37, pcs: [24,40], rat: [4,9], xp: 112, pack: "combat", msgs: ["Échange vif.", "Victoire au canon.", "Retour."] },
+      { id: "chs_03", nom: "Traque de chasseur de chars", min: 85, car: 22, mun: 26, risque: 0.35, pcs: [23,38], rat: [4,8], xp: 106, pack: "combat", msgs: ["Manœuvre flanc.", "Tir précis.", "Repli sûr."] },
+      { id: "def_01", nom: "Défense de carrefour", min: 65, car: 12, mun: 22, risque: 0.30, pcs: [14,24], rat: [5,10], xp: 78, pack: "combat", msgs: ["Barricades tenues.", "Rechargement vif.", "Relève PC."] },
+      { id: "def_02", nom: "Tenue de cote 112", min: 80, car: 14, mun: 26, risque: 0.33, pcs: [18,30], rat: [5,10], xp: 94, pack: "combat", msgs: ["Hauteur disputée.", "Ligne intacte.", "Fin de garde."] },
+      { id: "def_03", nom: "Coup de main arrière-ligne", min: 70, car: 22, mun: 18, risque: 0.32, pcs: [18,30], rat: [8,15], xp: 88, pack: "combat", msgs: ["Dépôt surpris.", "Exfiltration.", "Retour."] },
+      { id: "def_04", nom: "Nettoyage de bois", min: 75, car: 20, mun: 22, risque: 0.32, pcs: [16,28], rat: [5,10], xp: 86, pack: "combat", msgs: ["Abattis en face.", "Secteur propre.", "Retour."] },
+      { id: "def_05", nom: "Couverture d'infanterie", min: 55, car: 14, mun: 18, risque: 0.24, pcs: [11,20], rat: [5,10], xp: 64, pack: "combat", msgs: ["Appui .50 et 75.", "Nid réduit.", "Retour."] },
+      { id: "nui_01", nom: "Patrouille nocturne", min: 75, car: 18, mun: 10, risque: 0.26, pcs: [12,21], rat: [4,8], xp: 68, pack: "meteo", msgs: ["Noir absolu.", "Écoute active.", "Retour."] },
+      { id: "nui_02", nom: "Guet nocturne avancé", min: 65, car: 14, mun: 8, risque: 0.22, pcs: [10,18], rat: [4,8], xp: 58, pack: "meteo", msgs: ["Poste écoute.", "Veille tenue.", "Aube proche."] },
+      { id: "nui_03", nom: "Infiltration de nuit", min: 85, car: 22, mun: 12, risque: 0.31, pcs: [16,28], rat: [6,12], xp: 88, pack: "meteo", msgs: ["Feux masqués.", "Passage étroit.", "Sortie ok."] },
+      { id: "met_01", nom: "[MÉTÉO] Bourbier de dégel", min: 60, car: 22, mun: 8, reqWeather: "wet", risque: 0.26, pcs: [14,24], rat: [4,9], xp: 66, pack: "meteo", msgs: ["Boue épaisse.", "Première engagée.", "Sortie humide."] },
+      { id: "met_02", nom: "[MÉTÉO] Route verglacée", min: 55, car: 16, mun: 8, reqWeather: "snow", risque: 0.25, pcs: [12,22], rat: [5,10], xp: 64, pack: "meteo", msgs: ["Verglas noir.", "Freinage doux.", "Convoi sûr."] },
+      { id: "met_03", nom: "[MÉTÉO] Brouillard de canal", min: 70, car: 18, mun: 14, reqNightOrWet: true, risque: 0.28, pcs: [15,26], rat: [6,12], xp: 74, pack: "meteo", msgs: ["Nappe épaisse.", "Compas seul.", "Passage bouclé."] },
+      { id: "flg_01", nom: "[FLAG] Pillage du dépôt repéré", min: 65, car: 18, mun: 12, reqFlag: "depot_repere", risque: 0.28, pcs: [26,42], rat: [16,26], xp: 105, pack: "logistique", msgs: ["Dépôt confirmé.", "Butin sécurisé.", "Retour."] },
+      { id: "flg_02", nom: "[FLAG] Sécurisation du pont", min: 75, car: 20, mun: 20, reqFlag: "pont_fragile", risque: 0.34, pcs: [20,32], rat: [8,14], xp: 105, pack: "combat", msgs: ["Tablier fissuré.", "Pont validé.", "Retour."] },
+      { id: "flg_03", nom: "[FLAG] Déminage du flanc", min: 60, car: 16, mun: 10, reqFlag: "flanc_mine", risque: 0.27, pcs: [18,30], rat: [6,12], xp: 88, pack: "reco", msgs: ["Sonde active.", "Flanc rouvert.", "Retour."] },
+      { id: "rec_01", nom: "[RECRUTEMENT] Relève au dépôt arrière", min: 45, car: 14, mun: 4, reqMissingCrew: true, isRecruitMission: true, risque: 0.12, pcs: [4,10], rat: [2,6], xp: 45, pack: "recrutement", msgs: ["Briefing relève.", "Équipage complet.", "Retour."] },
+      { id: "rec_02", nom: "[RECRUTEMENT] Collecte de renforts", min: 60, car: 16, mun: 5, reqMissingCrew: true, isRecruitMission: true, risque: 0.14, pcs: [6,12], rat: [3,7], xp: 55, pack: "recrutement", msgs: ["Livrets vérifiés.", "Recrues à bord.", "Retour."] }
     ];
 
     const DUELS = [
@@ -401,17 +420,14 @@
     const pick = arr => arr[alea(arr.length)];
     const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, Math.round(v)));
 
-    // Audio Web Audio léger (muet par défaut)
-    let audioCtx = null;
-    let sfxEnabled = false;
+    let audioCtx = null, sfxEnabled = false;
     function playSfx(type) {
       if (!sfxEnabled) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === "suspended") audioCtx.resume();
         const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
         osc.connect(gain); gain.connect(audioCtx.destination);
         if (type === "cannon") {
           osc.type = "sawtooth"; osc.frequency.setValueAtTime(110, now); osc.frequency.exponentialRampToValueAtTime(28, now + 0.24);
@@ -433,11 +449,11 @@
       return {
         bld: 100, mot: 100, chn: 100, car: 100, mun: 100,
         pcs: 28, rat: 24, xp: 0, missionsOk: 0,
-        lastTs: now, mission: null, lastMissionPos: { x: 0.22, y: 0.26, pack: "reco" }, lastDebrief: null,
+        lastTs: now, mission: null, lastMissionId: "reco_01", lastDebrief: null,
         incidentsQueue: [], flags: [], historyByMission: {},
         sectorWins: { reco: 0, combat: 0, logistique: 0, meteo: 0, recrutement: 0 },
         gameOver: false,
-        log: ["Jumbo prêt (v7.0 — carte topo, secteurs, SFX).", "Radio en veille."],
+        log: ["Jumbo prêt (v7.1 — cartes topo distinctes, slide & anims).", "Radio en veille."],
         radioMsg: "", hasUnreadRadio: false,
         crew: [
           { id: "chef", poste: "Chef", nom: "Chef", vivant: true, mor: 88, fat: 12, xp: 0 },
@@ -458,7 +474,6 @@
         return {
           ...base, ...p,
           sectorWins: { ...base.sectorWins, ...(p?.sectorWins || {}) },
-          lastMissionPos: { ...base.lastMissionPos, ...(p?.lastMissionPos || {}) },
           incidentsQueue: Array.isArray(p?.incidentsQueue) ? p.incidentsQueue.slice(0, 5) : [],
           flags: Array.isArray(p?.flags) ? p.flags : [],
           historyByMission: (p?.historyByMission && typeof p.historyByMission === "object") ? p.historyByMission : {},
@@ -475,25 +490,32 @@
     let currentView = "hangar";
     let mapFilter = "all";
     let mapPage = 0;
+    let mapSlideOffset = 0; // animation slide entre pages
     let forcePreviewTank = false;
-    let toastTimer = null;
-    let animFrameId = null;
-    let lastAnimTs = 0;
-    let recoilTimer = 0;
-    let shakeTimer = 0;
+    let toastTimer = null, animFrameId = null, lastAnimTs = 0;
+    let recoilTimer = 0, shakeTimer = 0, weldTimer = 0;
     let mapNodesHitbox = [];
+    const topoCache = new Map();
 
     const CREW_WAYPOINTS = [[4, 65], [10, 68], [56, 65], [61, 69], [68, 66], [83, 66], [89, 69]];
     const crewAnim = state.crew.map((_, i) => ({
       x: CREW_WAYPOINTS[i % CREW_WAYPOINTS.length][0],
       y: CREW_WAYPOINTS[i % CREW_WAYPOINTS.length][1],
       targetIdx: i % CREW_WAYPOINTS.length,
-      nextMoveAt: Date.now() + 1800 + i * 900
+      nextMoveAt: Date.now() + 1800 + i * 900,
+      pauseUntil: 0
     }));
 
-    const dustParticles = Array.from({ length: 14 }, (_, i) => ({
-      x: 38 + (i * 7) % 16, y: 36 + (i * 11) % 30, speed: 0.08 + (i % 4) * 0.04
+    const dustParticles = Array.from({ length: 16 }, (_, i) => ({
+      x: 36 + (i * 7) % 18, y: 35 + (i * 11) % 32, speed: 0.08 + (i % 4) * 0.04
     }));
+
+    const sparks = [];
+    function spawnSparks(x, y, count = 10) {
+      for (let i = 0; i < count; i++) {
+        sparks.push({ x, y, vx: (Math.random() - 0.5) * 2.2, vy: -0.6 - Math.random() * 1.8, life: 14 + alea(10) });
+      }
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -631,7 +653,7 @@
         st.bld = clamp(st.bld - dBld); st.mot = clamp(st.mot - dMot); st.chn = clamp(st.chn - dChn);
         st.pcs += pcsGain; st.rat += ratGain; st.xp += xpGain; st.missionsOk++;
         if (issue !== "critique") st.sectorWins[mi.pack] = (st.sectorWins[mi.pack] || 0) + 1;
-        st.lastMissionPos = { x: mi.x, y: mi.y, pack: mi.pack };
+        st.lastMissionId = mi.id;
         st.crew.forEach(m => { if (m.vivant) { m.mor = clamp(m.mor + (issue === "reussie" ? 7 : issue === "mitigee" ? -4 : -12)); m.fat = clamp(m.fat + (issue === "critique" ? 18 : 11)); m.xp += mi.xp; } });
         let recruitsGain = 0;
         if (mi.isRecruitMission) { recruitsGain = recruterMembres(st, issue === "critique" ? 1 : 2); ajouterLog(st, `RECRUTEMENT : ${recruitsGain} recrue(s).`); }
@@ -665,21 +687,23 @@
     function updateCrewMovement(st, now) {
       if (st.mission || st.gameOver) return;
       const fatMoy = vivants(st).reduce((a, b) => a + b.fat, 0) / Math.max(1, vivants(st).length);
-      const speed = fatMoy > 65 ? 0.25 : 0.48;
+      const speed = fatMoy > 65 ? 0.25 : 0.52;
       const occupied = new Set(crewAnim.map(a => a.targetIdx));
       st.crew.forEach((m, i) => {
         const a = crewAnim[i];
         if (!m.vivant) return;
+        if (now < a.pauseUntil) return;
         if (now >= a.nextMoveAt) {
           occupied.delete(a.targetIdx);
           const free = CREW_WAYPOINTS.map((_, idx) => idx).filter(idx => !occupied.has(idx));
           if (free.length) { a.targetIdx = pick(free); occupied.add(a.targetIdx); }
-          a.nextMoveAt = now + 2600 + alea(3600);
+          a.nextMoveAt = now + 2400 + alea(3200);
         }
         const [tx, ty] = CREW_WAYPOINTS[a.targetIdx];
         const dx = tx - a.x, dy = ty - a.y;
         const dist = Math.hypot(dx, dy);
         if (dist > 0.35) { a.x += (dx / dist) * speed; a.y += (dy / dist) * speed; }
+        else if (Math.random() < 0.015) a.pauseUntil = now + 900;
       });
     }
 
@@ -697,7 +721,7 @@
       ctx.fillStyle = mur; ctx.fillRect(0, 0, pw, ph);
 
       const s = Math.min(pw / CFG.W, ph / CFG.H);
-      const shakeX = shakeTimer > 0 ? (Math.sin(now * 0.9) * 2.2) : 0;
+      const shakeX = shakeTimer > 0 ? (Math.sin(now * 0.9) * 2.4) : 0;
       const offsetX = (pw - CFG.W * s) / 2 + shakeX;
       const offsetY = (ph - CFG.H * s) / 2 - 6 * s;
 
@@ -712,15 +736,21 @@
       r(44, 28, 1, 5, "#14161d"); r(42, 33, 5, 2, lampe ? (flicker ? "#d5af58" : "#ffe28a") : "#3b4150");
       if (lampe && !flicker) {
         rond(44, 35, 4, "#fff2b2"); r(39, 37, 11, 2, "#f7dc88");
-        // Reflet lumineux au sol
+        // Cône lumineux discret
+        ctx.fillStyle = "rgba(255, 234, 150, 0.08)";
+        ctx.beginPath();
+        ctx.moveTo(offsetX + 42 * s, offsetY + 35 * s);
+        ctx.lineTo(offsetX + 47 * s, offsetY + 35 * s);
+        ctx.lineTo(offsetX + 62 * s, offsetY + 71 * s);
+        ctx.lineTo(offsetX + 27 * s, offsetY + 71 * s);
+        ctx.closePath(); ctx.fill();
         r(34, 71, 22, 2, "rgba(255, 226, 138, 0.25)");
       }
 
-      // Poussières dans le faisceau
       dustParticles.forEach(p => {
         const py = 36 + ((p.y + now * 0.004 * p.speed) % 32);
-        const px = p.x + Math.sin(now * 0.001 + p.x) * 2;
-        r(px, py, 1, 1, "rgba(255, 244, 204, 0.35)");
+        const px = p.x + Math.sin(now * 0.001 + p.x) * 2.2;
+        r(px, py, 1, 1, "rgba(255, 244, 204, 0.38)");
       });
 
       const drift = Math.floor(now / 420) % 24;
@@ -734,7 +764,11 @@
       if (neige) for (let i = 0; i < 28; i++) r(12 + ((i * 9 + tick) % 48), 34 + ((i * 7 + tick * 2) % 34), 1, 1, "#ffffff");
       if (pluie) {
         for (let i = 0; i < 30; i++) r(12 + ((i * 7 + tick * 2) % 48), 34 + ((i * 11 + tick * 4) % 34), 1, 2, "#b8d7f5");
-        for (let i = 0; i < 6; i++) r(14 + ((i * 8 + tick) % 44), 69, 2, 1, "rgba(200,230,255,0.65)");
+        for (let i = 0; i < 7; i++) {
+          const rx = 14 + ((i * 7 + tick) % 44);
+          r(rx, 69, 2, 1, "rgba(210,235,255,0.7)");
+          if ((tick + i) % 3 === 0) r(rx - 1, 68, 4, 1, "rgba(210,235,255,0.35)");
+        }
       }
 
       r(10, 32, 52, 2, "#171921"); r(10, 32, 2, 38, "#171921"); r(60, 32, 2, 38, "#171921");
@@ -744,10 +778,16 @@
 
       if (!enMission) {
         const tx = 16, ty = 37, camo = SEASON_CAMO[saison] || SEASON_CAMO[3];
-        const recoil = recoilTimer > 0 ? -2.4 : 0;
-        const susp = Math.sin(now / 520) > 0.7 ? 0.5 : 0;
+        const recoil = recoilTimer > 0 ? -2.6 : 0;
+        const elev = forcePreviewTank ? Math.round(Math.sin(now / 650) * 1.2) : 0;
+        const susp = Math.sin(now / 480) > 0.65 ? 0.6 : 0;
+        const treadShift = forcePreviewTank ? Math.floor(now / 110) % 4 : 0;
         const mudLevel = (100 - st.chn) / 100 + (pluie || neige ? 0.35 : 0) + (hasFlag(st, "chenille_tendue") ? 0.25 : 0);
-        r(17, 71, 36, 2, "#171920");
+
+        // Ombre portée dynamique
+        r(16, 71, 38, 2, "#14161d");
+        r(18, 73, 34, 1, "rgba(10,12,16,0.45)");
+
         const jumbo = (dx, dy, uni) => {
           const t = (a, b, w, h, col) => r(tx + a + dx, ty + b + dy + susp, w, h, uni || col);
           const { base, clair, fonce, plaque, star, mud } = camo;
@@ -755,10 +795,17 @@
           t(10, 17, 12, 1, clair); t(8, 18, 16, 5, base);
           t(15, 18, 1, 1, star); t(13, 19, 5, 1, star); t(14, 20, 3, 1, star); t(13, 21, 1, 1, star); t(17, 21, 1, 1, star);
           t(23, 18, 3, 5, fonce);
-          t(26 + recoil, 20, 13, 1, clair); t(26 + recoil, 21, 13, 2, base); t(39 + recoil, 20, 1, 3, "#17141d");
+          // Canon avec élévation & recul
+          t(26 + recoil, 20 + elev, 13, 1, clair);
+          t(26 + recoil, 21 + elev, 13, 2, base);
+          t(39 + recoil, 20 + elev, 1, 3, "#17141d");
+          // Surblindage & éclairage directionnel
           t(2, 22, 6, 3, mud); t(5, 24, 24, 1, clair); t(2, 25, 30, 2, base); t(2, 27, 31, 1, plaque); t(1, 30, 34, 3, "#17141d");
-          [5, 14, 23].forEach(bx => { t(bx, 30, 2, 3, plaque); t(bx + 4, 30, 2, 3, plaque); t(bx + 2, 29, 2, 2, fonce); });
-          if (saison === 0 && neige) { t(11, 17, 9, 1, "#ffffff"); t(26 + recoil, 20, 6, 1, "#eef4fa"); }
+          [5, 14, 23].forEach(bx => {
+            const shift = (bx + treadShift) % 3;
+            t(bx, 30, 2, 3, plaque); t(bx + 4, 30, 2, 3, plaque); t(bx + shift, 29, 2, 2, fonce);
+          });
+          if (saison === 0 && neige) { t(11, 17, 9, 1, "#ffffff"); t(26 + recoil, 20 + elev, 6, 1, "#eef4fa"); }
           if (mudLevel > 0.35) { t(3, 31, 9, 2, mud); t(22, 31, 10, 2, mud); }
           if (st.bld < 75) { t(17, 20, 1, 1, "#121016"); t(25, 26, 1, 1, "#121016"); }
           if (st.bld < CFG.VISUAL_DAMAGE_THRESHOLD) { t(12, 19, 2, 2, "#121016"); }
@@ -766,13 +813,24 @@
         };
         [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(d => jumbo(d[0], d[1], "#181520"));
         jumbo(0, 0);
-        if (recoilTimer > 0) { rond(tx + 41, ty + 21, 3, "#ffe48f"); recoilTimer--; }
+
+        if (recoilTimer > 0) { rond(tx + 41, ty + 21 + elev, 3.5, "#ffe48f"); recoilTimer--; }
         if (st.mot < CFG.VISUAL_DAMAGE_THRESHOLD || hasFlag(st, "fuite_huile")) {
-          const puff = (now / 420) % 6;
-          rond(tx + 5 + Math.sin(now / 400), ty + 18 - puff * 1.6, 2, "#767985");
-          rond(tx + 4 - Math.sin(now / 400), ty + 13 - puff * 1.2, 2, "#565963");
+          const puff = (now / 380) % 7;
+          rond(tx + 5 + Math.sin(now / 350) * 1.4, ty + 18 - puff * 1.7, 2.2, "#767985");
+          rond(tx + 4 - Math.sin(now / 350) * 1.4, ty + 12 - puff * 1.3, 2, "#565963");
         }
-        const bob = Math.sin(now / 260) > 0 ? 0 : 1;
+
+        // Étincelles d'atelier lors des réparations
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          r(sp.x, sp.y, 1, 1, sp.life % 2 === 0 ? "#ffe28a" : "#ff8c42");
+          sp.x += sp.vx * 0.35; sp.y += sp.vy * 0.35; sp.vy += 0.14; sp.life--;
+          if (sp.life <= 0) sparks.splice(i, 1);
+        }
+        if (weldTimer > 0) { if (weldTimer % 3 === 0) spawnSparks(tx + 18 + alea(14), ty + 24 + alea(6), 4); weldTimer--; }
+
+        const bob = Math.sin(now / 240) > 0 ? 0 : 1;
         st.crew.forEach((m, i) => {
           if (!m.vivant) return;
           const a = crewAnim[i];
@@ -780,6 +838,7 @@
           r(px, py, 3, 2, m.id === "chef" ? "#2f3d22" : "#3a4b29");
           r(px, py + 2, 3, 2, "#f0b68c");
           r(px, py + 4, 3, 4, "#586e37");
+          if (now < a.pauseUntil && m.id === "chef") r(px + 3, py + 2, 2, 1, "#d9e6f2");
         });
       }
 
@@ -813,90 +872,118 @@
       });
     }
 
-    // Générateur topo déterministe par page (papier jauni, bois vert délavé, routes, rivières, courbes)
+    // Dalle topo offscreen vraiment distincte par page
+    function getTopoTile(pageIdx, pw, ph) {
+      const key = `${pageIdx}_${pw}_${ph}`;
+      if (topoCache.has(key)) return topoCache.get(key);
+      const off = document.createElement("canvas");
+      off.width = pw; off.height = ph;
+      const g = off.getContext("2d");
+      const theme = MAP_THEMES[pageIdx % MAP_THEMES.length];
+      const seed = (pageIdx + 1) * 1337;
+      const rng = n => ((Math.sin(seed * 17.13 + n * 91.77) * 43758.5453) % 1 + 1) % 1;
+
+      const grad = g.createLinearGradient(0, 0, pw, ph);
+      grad.addColorStop(0, theme.paper);
+      grad.addColorStop(1, theme.paperDark);
+      g.fillStyle = grad; g.fillRect(0, 0, pw, ph);
+
+      // Massifs boisés denses (variés par page)
+      g.fillStyle = theme.wood;
+      g.globalAlpha = 0.34;
+      const woodCount = 7 + (pageIdx % 4);
+      for (let i = 0; i < woodCount; i++) {
+        const bx = pw * (0.06 + rng(i * 4) * 0.88);
+        const by = ph * (0.14 + rng(i * 4 + 1) * 0.62);
+        const rx = 28 + rng(i * 4 + 2) * 58;
+        const ry = 18 + rng(i * 4 + 3) * 34;
+        g.beginPath(); g.ellipse(bx, by, rx, ry, (rng(i) - 0.5) * 1.4, 0, Math.PI * 2); g.fill();
+      }
+      g.globalAlpha = 1;
+
+      // Courbes de niveau & hachures
+      g.strokeStyle = "rgba(104, 72, 42, 0.26)";
+      g.lineWidth = 1;
+      for (let i = 0; i < 5; i++) {
+        const cx = pw * (0.16 + rng(40 + i) * 0.68);
+        const cy = ph * (0.2 + rng(50 + i) * 0.5);
+        for (let r = 16; r <= 56; r += 13) {
+          g.beginPath(); g.ellipse(cx, cy, r * 1.35, r * 0.78, (pageIdx * 0.5 + i) % Math.PI, 0, Math.PI * 2); g.stroke();
+        }
+      }
+
+      // Cours d'eau (orientation différente selon la page)
+      g.strokeStyle = theme.river; g.globalAlpha = 0.62; g.lineWidth = 6;
+      g.beginPath();
+      if (pageIdx % 2 === 0) {
+        g.moveTo(pw * (0.2 + rng(70) * 0.5), 0);
+        g.bezierCurveTo(pw * 0.7, ph * 0.35, pw * 0.2, ph * 0.62, pw * (0.3 + rng(71) * 0.5), ph);
+      } else {
+        g.moveTo(0, ph * (0.28 + rng(72) * 0.35));
+        g.bezierCurveTo(pw * 0.4, ph * 0.72, pw * 0.65, ph * 0.22, pw, ph * (0.35 + rng(73) * 0.4));
+      }
+      g.stroke(); g.globalAlpha = 1;
+
+      // Réseau routier & voie ferrée
+      g.strokeStyle = theme.road; g.lineWidth = 2.2;
+      for (let i = 0; i < 3; i++) {
+        g.beginPath();
+        g.moveTo(0, ph * (0.18 + i * 0.24 + rng(80 + i) * 0.08));
+        g.lineTo(pw * 0.5, ph * (0.34 + ((pageIdx + i) % 3) * 0.14));
+        g.lineTo(pw, ph * (0.22 + ((i + pageIdx * 2) % 4) * 0.16));
+        g.stroke();
+      }
+      g.strokeStyle = theme.rail; g.lineWidth = 1.6; g.setLineDash([7, 5]);
+      g.beginPath(); g.moveTo(0, ph * (0.65 - (pageIdx % 3) * 0.12)); g.lineTo(pw, ph * (0.28 + (pageIdx % 2) * 0.34)); g.stroke();
+      g.setLineDash([]);
+
+      // Carroyage & indices
+      g.strokeStyle = "rgba(42, 34, 24, 0.22)"; g.lineWidth = 1;
+      for (let x = 0; x < pw; x += 38) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, ph); g.stroke(); }
+      for (let y = 0; y < ph; y += 38) { g.beginPath(); g.moveTo(0, y); g.lineTo(pw, y); g.stroke(); }
+
+      g.fillStyle = "rgba(45, 36, 26, 0.55)"; g.font = "700 8px Menlo, monospace";
+      for (let x = 40; x < pw - 20; x += 76) g.fillText(`${pageIdx * 10 + Math.floor(x / 38)}`, x, 56);
+
+      if (topoCache.size > 16) topoCache.clear();
+      topoCache.set(key, off);
+      return off;
+    }
+
     function drawMapCanvas(ctx, pw, ph, st) {
       const list = getFilteredMissions();
       const totalPages = Math.max(1, Math.ceil(list.length / CFG.PAGE_SIZE));
       mapPage = ((mapPage % totalPages) + totalPages) % totalPages;
-      const seed = (mapPage + 1) * 977;
-      const rng = n => ((Math.sin(seed * 13.37 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
 
-      const grad = ctx.createLinearGradient(0, 0, pw, ph);
-      grad.addColorStop(0, "#d7c396");
-      grad.addColorStop(0.5, "#c5ad7c");
-      grad.addColorStop(1, "#a68b5a");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, pw, ph);
+      // Interpolation fluide du slide horizontal
+      mapSlideOffset *= 0.72;
+      if (Math.abs(mapSlideOffset) < 1) mapSlideOffset = 0;
 
-      // Taches de bocage / bois en vert délavé (changent selon la page)
-      ctx.fillStyle = "rgba(84, 118, 66, 0.36)";
-      for (let i = 0; i < 9; i++) {
-        const bx = pw * (0.08 + rng(i * 3) * 0.84);
-        const by = ph * (0.14 + rng(i * 3 + 1) * 0.62);
-        const br = 22 + rng(i * 3 + 2) * 42;
-        ctx.beginPath(); ctx.ellipse(bx, by, br * 1.25, br * 0.72, rng(i) * Math.PI, 0, Math.PI * 2); ctx.fill();
-      }
+      const tile = getTopoTile(mapPage, pw, ph);
+      ctx.save();
+      ctx.translate(mapSlideOffset, 0);
+      ctx.drawImage(tile, 0, 0);
 
-      // Courbes de niveau fines
-      ctx.strokeStyle = "rgba(112, 76, 48, 0.28)";
-      ctx.lineWidth = 1;
-      for (let i = 0; i < 6; i++) {
-        const cx = pw * (0.15 + rng(30 + i) * 0.7);
-        const cy = ph * (0.2 + rng(40 + i) * 0.52);
-        for (let r = 18; r <= 54; r += 12) {
-          ctx.beginPath(); ctx.ellipse(cx, cy, r * 1.4, r * 0.8, (mapPage % 2) * 0.4, 0, Math.PI * 2); ctx.stroke();
-        }
-      }
-
-      // Rivière principale
-      ctx.strokeStyle = "rgba(58, 102, 138, 0.58)";
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      const ry0 = ph * (0.25 + rng(51) * 0.45);
-      ctx.moveTo(0, ry0);
-      ctx.bezierCurveTo(pw * 0.35, ry0 - 45 + (mapPage % 3) * 30, pw * 0.68, ry0 + 55, pw, ry0 - 20);
-      ctx.stroke();
-
-      // Réseau routier brun-rouge
-      ctx.strokeStyle = "rgba(126, 52, 42, 0.55)";
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 3; i++) {
-        ctx.beginPath();
-        ctx.moveTo(0, ph * (0.22 + i * 0.22 + rng(60 + i) * 0.08));
-        ctx.lineTo(pw * 0.52, ph * (0.42 + ((mapPage + i) % 3) * 0.08));
-        ctx.lineTo(pw, ph * (0.28 + ((i + mapPage) % 4) * 0.14));
-        ctx.stroke();
-      }
-
-      // Carroyage kilométrique
-      ctx.strokeStyle = "rgba(44, 36, 26, 0.24)";
-      ctx.lineWidth = 1;
-      for (let x = 0; x < pw; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ph); ctx.stroke(); }
-      for (let y = 0; y < ph; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(pw, y); ctx.stroke(); }
-
-      // Tampon secteur
       const slice = list.slice(mapPage * CFG.PAGE_SIZE, (mapPage + 1) * CFG.PAGE_SIZE);
       const secPack = (slice[0] && slice[0].pack) || "reco";
       const secInfo = getSectorStatus(st, secPack);
+      const theme = MAP_THEMES[mapPage % MAP_THEMES.length];
 
-      ctx.save();
-      ctx.translate(pw * 0.24, ph * 0.72);
-      ctx.rotate(-0.12);
-      ctx.strokeStyle = "rgba(122, 41, 32, 0.42)"; ctx.lineWidth = 2;
-      ctx.strokeRect(-72, -12, 144, 24);
-      ctx.fillStyle = "rgba(122, 41, 32, 0.52)"; ctx.font = "700 10px Menlo, monospace";
-      ctx.fillText(`SECTEUR ${secInfo.name.toUpperCase()}`, -62, 3);
-      ctx.restore();
+      // Grille anti-collision propre (2 colonnes décalées sur 4 lignes max)
+      const topPad = 56;
+      const usableH = Math.max(180, ph - topPad - 148);
+      const rows = Math.max(2, Math.ceil(slice.length / 2));
+      const pts = slice.map((m, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const jitterX = ((idx * 19 + mapPage * 11) % 14) - 7;
+        const x = pw * (col === 0 ? 0.16 : 0.57) + jitterX;
+        const y = topPad + ((row + 0.5) / rows) * usableH;
+        return { x, y, mission: m, idx };
+      });
 
-      const topPad = 48;
-      const usableH = Math.max(120, ph - topPad - 134);
-      const pts = slice.map((m, idx) => ({
-        x: pw * (0.14 + m.x * 0.72),
-        y: topPad + usableH * (0.12 + m.y * 0.76),
-        mission: m, idx
-      }));
-
-      ctx.strokeStyle = "#3a2d1b"; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+      // Axes reliant les nœuds
+      ctx.strokeStyle = "#2b2013"; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
       for (let i = 0; i < pts.length - 1; i++) {
         ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[i + 1].x, pts[i + 1].y); ctx.stroke();
       }
@@ -913,34 +1000,36 @@
         const active = st.mission && st.mission.id === m.id;
 
         ctx.fillStyle = active ? "#fff6dc" : (colors[m.pack] || "#274c77");
-        ctx.strokeStyle = "#20180f"; ctx.lineWidth = 2;
+        ctx.strokeStyle = "#1b140c"; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(p.x, p.y, active ? 11 : 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
         ctx.fillStyle = "#fff4d8"; ctx.font = "700 9px Menlo, monospace";
         ctx.fillText(`${p.idx + 1}`, p.x - (p.idx + 1 >= 10 ? 6 : 3), p.y + 3);
 
-        const label = m.nom.replace(/^\[[^\]]+\]\s*/, "").slice(0, 20);
-        const lx = Math.min(pw - 148, p.x + 13);
-        const ly = p.y - 8;
-        ctx.fillStyle = "rgba(239, 224, 189, 0.92)"; ctx.fillRect(lx, ly, 136, 16);
-        ctx.strokeStyle = canAfford ? "#4d3c25" : "#8c4a42"; ctx.lineWidth = 1; ctx.strokeRect(lx, ly, 136, 16);
-        ctx.fillStyle = "#1f1810"; ctx.font = "700 9px Menlo, monospace"; ctx.fillText(label, lx + 4, ly + 11);
+        const label = m.nom.replace(/^\[[^\]]+\]\s*/, "").slice(0, 17);
+        const lw = Math.min(138, pw * 0.34);
+        const lx = p.x + 13;
+        const ly = p.y - 9;
+        ctx.fillStyle = "rgba(242, 229, 198, 0.94)"; ctx.fillRect(lx, ly, lw, 18);
+        ctx.strokeStyle = canAfford ? "#4d3c25" : "#8c4a42"; ctx.lineWidth = 1; ctx.strokeRect(lx, ly, lw, 18);
+        ctx.fillStyle = "#1f1810"; ctx.font = "700 8.5px Menlo, monospace"; ctx.fillText(label, lx + 4, ly + 12);
 
         mapNodesHitbox.push({ x: p.x, y: p.y, r: 22, mission: m, costCar, canAfford });
       });
 
-      // Pion du Jumbo sur la carte (mission active ou dernière zone validée)
-      const tankPos = st.mission ? { x: st.mission.x, y: st.mission.y } : st.lastMissionPos;
-      if (tankPos) {
-        const tx = pw * (0.14 + tankPos.x * 0.72);
-        const ty = topPad + usableH * (0.12 + tankPos.y * 0.76) - 15;
-        ctx.fillStyle = "#1a140e"; ctx.fillRect(tx - 12, ty - 5, 24, 10);
-        ctx.fillStyle = "#f2c45a"; ctx.fillRect(tx - 10, ty - 3, 20, 6);
-        ctx.fillStyle = "#1a140e"; ctx.font = "700 7px Menlo, monospace"; ctx.fillText("JMB", tx - 8, ty + 3);
+      // Pion JMB sur la mission active ou dernière mission validée
+      const targetId = st.mission ? st.mission.id : st.lastMissionId;
+      const anchor = pts.find(p => p.mission.id === targetId) || pts[0];
+      if (anchor) {
+        const jx = Math.max(24, anchor.x - 16), jy = anchor.y - 20;
+        ctx.fillStyle = "#1a140e"; ctx.fillRect(jx - 13, jy - 6, 26, 11);
+        ctx.fillStyle = "#f2c45a"; ctx.fillRect(jx - 11, jy - 4, 22, 7);
+        ctx.fillStyle = "#1a140e"; ctx.font = "700 7.5px Menlo, monospace"; ctx.fillText("JMB", jx - 9, jy + 2);
       }
 
       ctx.fillStyle = "#2b2013"; ctx.font = "700 10px Menlo, monospace";
-      ctx.fillText(`Page ${mapPage + 1}/${totalPages} · ${secInfo.name} (${secInfo.status})`, 12, ph - 130);
+      ctx.fillText(`Page ${mapPage + 1}/${totalPages} · ${theme.name} · ${secInfo.status}`, 12, ph - 132);
+      ctx.restore();
     }
 
     function drawPortraitCanvas(canvas, m) {
@@ -982,16 +1071,19 @@
         `<button type="button" class="chip-btn ${mapFilter === k ? "active" : ""}" data-f="${k}">${lbl}</button>`
       ).join("");
       bar.querySelectorAll("button").forEach(btn => {
-        btn.addEventListener("click", () => { mapFilter = btn.dataset.f; mapPage = 0; renderMapFilters(); });
+        btn.addEventListener("click", () => { mapFilter = btn.dataset.f; mapPage = 0; mapSlideOffset = 120; renderMapFilters(); });
       });
     }
 
     function setView(v) {
       currentView = v;
+      const cz = document.getElementById("canvasZone");
+      cz.classList.add("view-enter");
+      setTimeout(() => cz.classList.remove("view-enter"), 240);
       document.getElementById("tabHangar").classList.toggle("active", v === "hangar");
       document.getElementById("tabMap").classList.toggle("active", v === "map");
       document.getElementById("tabBarracks").classList.toggle("active", v === "barracks");
-      document.getElementById("canvasZone").style.display = v === "barracks" ? "none" : "block";
+      cz.style.display = v === "barracks" ? "none" : "block";
       document.getElementById("mapFilterBar").classList.toggle("visible", v === "map");
       document.getElementById("barracksPanel").classList.toggle("visible", v === "barracks");
       if (v === "barracks") renderBarracks(state);
@@ -1057,8 +1149,8 @@
         btns.push({ label: "Baraquement", cls: "", onClick: () => setView("barracks") });
         btns.push({ label: "Reset", cls: "danger", onClick: resetCampaign });
       } else if (currentView === "map") {
-        btns.push({ label: "← Page préc.", cls: "", onClick: () => { mapPage--; playSfx("radio"); } });
-        btns.push({ label: "Page suiv. →", cls: "", onClick: () => { mapPage++; playSfx("radio"); } });
+        btns.push({ label: "← Page préc.", cls: "", onClick: () => { mapPage--; mapSlideOffset = -220; playSfx("radio"); } });
+        btns.push({ label: "Page suiv. →", cls: "", onClick: () => { mapPage++; mapSlideOffset = 220; playSfx("radio"); } });
         btns.push({ label: "Hangar", cls: "primary", onClick: () => setView("hangar") });
       } else if (currentView === "barracks") {
         btns.push({ label: "Repos (-25 FAT)", cls: "primary", disabled: st.rat < 4, onClick: restCrew });
@@ -1102,7 +1194,7 @@
           onClick: () => {
             const now = Date.now();
             state.car = clamp(state.car - costCar); state.mun = clamp(state.mun - m.mun);
-            forcePreviewTank = false; state.hasUnreadRadio = false; playSfx("cannon"); recoilTimer = 4;
+            forcePreviewTank = false; state.hasUnreadRadio = false; playSfx("cannon"); recoilTimer = 5;
             state.mission = { ...m, debut: now, fin: now + mins * 60000, nextMsgTs: now + 4 * 60000, nextReqTs: now + Math.max(3, Math.round(mins * 0.35)) * 60000, msgIdx: 0, reqsDone: 0, duelDone: false, paused: false, pausedAt: null };
             state.radioMsg = estVivant(state, "radio") ? m.msgs[0] : "Silence radio.";
             ajouterLog(state, `Départ : ${m.nom} (${mins}m).`);
@@ -1117,7 +1209,7 @@
       openModal(`${inc.titre} (PAUSE)`, inc.desc, inc.choix.map(ch => ({
         label: ch.label, meta: `-${ch.munCost} MUN`,
         onClick: () => {
-          if (ch.munCost > 0) { playSfx("cannon"); recoilTimer = 4; } else playSfx("radio");
+          if (ch.munCost > 0) { playSfx("cannon"); recoilTimer = 5; } else playSfx("radio");
           state.mun = clamp(state.mun - ch.munCost); state.bld = clamp(state.bld + ch.bld); state.mot = clamp(state.mot + ch.mot); state.chn = clamp(state.chn + ch.chn); state.pcs += ch.pcs || 0;
           addFlag(state, ch.flagAdd); state.crew.forEach(m => { if (m.vivant) { m.mor = clamp(m.mor + ch.mor); m.fat = clamp(m.fat + ch.fat); } });
           state.radioMsg = ch.msg; state.hasUnreadRadio = true; ajouterLog(state, `[${inc.titre}] ${ch.msg}`);
@@ -1129,9 +1221,9 @@
 
     function openWorkshopModal() {
       openModal(`Atelier Hangar (PCS : ${state.pcs})`, null, [
-        { label: "Blindage +25%", meta: "9 PCS", disabled: state.pcs < 9, onClick: () => { state.bld = clamp(state.bld + 25); state.pcs -= 9; shakeTimer = 3; finishAction("Blindage réparé"); } },
-        { label: "Moteur +25%", meta: "9 PCS", disabled: state.pcs < 9, onClick: () => { state.mot = clamp(state.mot + 25); state.pcs -= 9; shakeTimer = 3; finishAction("Moteur révisé"); } },
-        { label: "Chenilles +30%", meta: "7 PCS", disabled: state.pcs < 7, onClick: () => { state.chn = clamp(state.chn + 30); state.pcs -= 7; shakeTimer = 3; finishAction("Chenilles remplacées"); } },
+        { label: "Blindage +25%", meta: "9 PCS", disabled: state.pcs < 9, onClick: () => { state.bld = clamp(state.bld + 25); state.pcs -= 9; shakeTimer = 3; weldTimer = 18; finishAction("Blindage réparé"); } },
+        { label: "Moteur +25%", meta: "9 PCS", disabled: state.pcs < 9, onClick: () => { state.mot = clamp(state.mot + 25); state.pcs -= 9; shakeTimer = 3; weldTimer = 18; finishAction("Moteur révisé"); } },
+        { label: "Chenilles +30%", meta: "7 PCS", disabled: state.pcs < 7, onClick: () => { state.chn = clamp(state.chn + 30); state.pcs -= 7; shakeTimer = 3; weldTimer = 18; finishAction("Chenilles remplacées"); } },
         { label: "Purger 1 défaut", meta: "10 PCS", disabled: state.pcs < 10 || !(state.flags || []).length, onClick: () => { const f = state.flags.shift(); state.pcs -= 10; finishAction(`Défaut purgé : ${f}`); } }
       ]);
     }
@@ -1157,7 +1249,7 @@
 
     function animLoop(ts) {
       if (document.hidden) { animFrameId = null; return; }
-      if (ts - lastAnimTs >= 90) {
+      if (ts - lastAnimTs >= 75) {
         lastAnimTs = ts;
         const now = Date.now();
         updateCrewMovement(state, now);
