@@ -70,7 +70,7 @@
     .audio-btn {
       appearance: none; border: 1px solid var(--border); background: #181410; color: var(--muted);
       clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
-      padding: 4px 7px; font-family: inherit; font-size: 9px; font-weight: 700; cursor: pointer;
+      padding: 5px 8px; min-height: 30px; font-family: inherit; font-size: 9px; font-weight: 700; cursor: pointer;
     }
     .audio-btn.on { color: var(--ok); border-color: var(--ok); }
 
@@ -80,7 +80,7 @@
     }
     .tab-btn {
       appearance: none; border: 0; border-right: 1px solid var(--border); background: #1c1813;
-      color: var(--muted); font-family: inherit; font-size: 10.5px; font-weight: 700; padding: 9px 6px;
+      color: var(--muted); font-family: inherit; font-size: 10.5px; font-weight: 700; padding: 10px 6px; min-height: 38px;
       cursor: pointer; transition: background 0.2s ease, color 0.2s ease; letter-spacing: 0.03em;
     }
     .tab-btn:last-child { border-right: 0; }
@@ -92,7 +92,15 @@
       transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .canvas-zone.view-enter { opacity: 0.72; transform: translateY(6px); }
-    canvas#sceneCanvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+    canvas#sceneCanvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: manipulation; }
+
+    .tap-hint {
+      position: absolute; left: 8px; top: 8px; z-index: 4; pointer-events: none;
+      background: rgba(18, 15, 12, 0.78); border: 1px solid rgba(212, 166, 74, 0.35);
+      clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+      padding: 3px 7px; font-size: 8.5px; color: var(--muted);
+    }
+    .tap-hint.hidden { display: none; }
 
     .map-overlay-bar {
       position: absolute; left: 8px; right: 8px; top: 8px; display: none; gap: 4px; flex-wrap: wrap; z-index: 5;
@@ -101,7 +109,7 @@
     .chip-btn {
       appearance: none; border: 1px solid var(--border); background: rgba(27, 22, 17, 0.94); color: var(--text);
       clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
-      padding: 4px 8px; font-family: inherit; font-size: 9.5px; font-weight: 700;
+      padding: 5px 8px; min-height: 30px; font-family: inherit; font-size: 9.5px; font-weight: 700;
       cursor: pointer; transition: transform 0.14s ease, background 0.18s ease;
     }
     .chip-btn:active { transform: scale(0.95); }
@@ -114,7 +122,7 @@
 
     .dash-panel {
       position: relative;
-      background: linear-gradient(180deg, rgba(28, 23, 18, 0.92), rgba(16, 13, 10, 0.95));
+      background: linear-gradient(180deg, rgba(28, 23, 18, 0.93), rgba(16, 13, 10, 0.96));
       backdrop-filter: blur(6px);
       border: 1px solid rgba(212, 166, 74, 0.42);
       box-shadow: inset 0 0 0 1px rgba(255, 232, 185, 0.06), 0 6px 18px rgba(0, 0, 0, 0.55);
@@ -171,7 +179,7 @@
       clip-path: var(--bevel);
       background: linear-gradient(180deg, rgba(44, 38, 30, 0.94), rgba(25, 21, 17, 0.96));
       backdrop-filter: blur(5px); color: var(--text);
-      font-family: inherit; font-size: 10px; font-weight: 700; padding: 9px 6px; min-height: 38px;
+      font-family: inherit; font-size: 10px; font-weight: 700; padding: 9px 6px; min-height: 44px;
       cursor: pointer; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
       transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
     }
@@ -182,7 +190,7 @@
     .dock-btn:disabled { opacity: 0.4; pointer-events: none; }
 
     .barracks-panel {
-      display: none; flex: 1 1 auto; overflow-y: auto; padding: 9px 9px 168px; gap: 7px; flex-direction: column;
+      display: none; flex: 1 1 auto; overflow-y: auto; padding: 9px 9px 180px; gap: 7px; flex-direction: column;
       background: repeating-linear-gradient(0deg, #1b1713 0px, #1b1713 24px, #181410 25px); -webkit-overflow-scrolling: touch;
       animation: panelFade 0.22s ease;
     }
@@ -194,8 +202,9 @@
 
     .soldier-card {
       background: linear-gradient(180deg, #2d261e, #201b15); border: 1px solid var(--border);
-      clip-path: var(--bevel); padding: 8px 11px; display: flex; align-items: center; gap: 10px;
+      clip-path: var(--bevel); padding: 8px 11px; display: flex; align-items: center; gap: 10px; cursor: pointer;
     }
+    .soldier-card:active { transform: scale(0.99); }
     .portrait-canvas { width: 34px; height: 34px; border: 1px solid var(--rivet); background: #14110e; image-rendering: pixelated; flex-shrink: 0; }
     .soldier-info { flex: 1 1 auto; min-width: 0; }
     .soldier-name { font-size: 11.5px; font-weight: 700; color: var(--text); }
@@ -209,13 +218,13 @@
     }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(6, 5, 4, 0.8); display: none;
+      position: fixed; inset: 0; background: rgba(6, 5, 4, 0.82); display: none;
       align-items: flex-end; justify-content: center; padding: 8px; padding-bottom: max(10px, env(safe-area-inset-bottom)); z-index: 50;
       opacity: 0; transition: opacity 0.2s ease;
     }
     .modal-backdrop.open { display: flex; opacity: 1; }
     .modal {
-      width: 100%; max-width: 560px; max-height: 78dvh; background: #221d17;
+      width: 100%; max-width: 560px; max-height: 82dvh; background: #221d17;
       border: 1px solid var(--accent); clip-path: var(--bevel);
       display: flex; flex-direction: column; overflow: hidden;
       transform: translateY(18px); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
@@ -228,18 +237,23 @@
     .modal-title { font-size: 12px; font-weight: 700; color: var(--warn); }
     .modal-close {
       background: #2c251d; border: 1px solid var(--border); color: var(--muted);
-      border-radius: 3px; padding: 4px 8px; font-family: inherit; font-size: 10px; font-weight: 700; cursor: pointer;
+      border-radius: 3px; padding: 5px 10px; min-height: 32px; font-family: inherit; font-size: 10px; font-weight: 700; cursor: pointer;
     }
-    .modal-body { padding: 9px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .modal-body { padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
     .modal-desc { font-size: 10.5px; color: var(--muted); line-height: 1.45; white-space: pre-line; }
+    .cutaway-canvas {
+      width: 100%; height: 158px; border: 1px solid var(--border); background: #14110e;
+      image-rendering: pixelated; display: block;
+    }
     .choice-btn {
       width: 100%; text-align: left; background: #2c251d; border: 1px solid var(--border); color: var(--text);
       clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
-      padding: 10px 11px; font-family: inherit; font-size: 11px; cursor: pointer;
+      padding: 10px 11px; min-height: 44px; font-family: inherit; font-size: 11px; cursor: pointer;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       transition: transform 0.12s ease, background 0.16s ease;
     }
     .choice-btn:active { transform: scale(0.98); background: #3b3227; }
+    .choice-btn:disabled { opacity: 0.45; pointer-events: none; }
     .choice-meta { font-size: 9.5px; color: var(--warn); white-space: nowrap; }
 
     .toast {
@@ -284,6 +298,7 @@
 
     <div class="viewport">
       <div id="canvasZone" class="canvas-zone">
+        <div id="tapHint" class="tap-hint">Tap : Jumbo (coupe) · Équipage · Radio · Caisse</div>
         <div id="mapFilterBar" class="map-overlay-bar"></div>
         <canvas id="sceneCanvas"></canvas>
       </div>
@@ -321,7 +336,7 @@
 
   <script>
   (() => {
-    const STORAGE_KEY = "blinde_hangar_v72";
+    const STORAGE_KEY = "blinde_hangar_v80";
     const CFG = {
       W: 112, H: 86,
       MISSION_TIME_SCALE: 1.0,
@@ -330,6 +345,20 @@
       LOW_ARMOR_THRESHOLD: 25,
       VISUAL_DAMAGE_THRESHOLD: 45,
       PAGE_SIZE: 8
+    };
+
+    const DOCTRINES = {
+      ap: { id: "ap", label: "AP (Anti-blindage)", riskMod: 0.05, pcsMult: 1.2, munExtra: 2, desc: "Pénétration renforcée (+20% PCS, +5% risque)." },
+      he: { id: "he", label: "HE (Appui / Tranchées)", riskMod: -0.03, pcsMult: 1.0, munExtra: 0, desc: "Équilibre sûr (-3% risque, butin standard)." },
+      smoke: { id: "smoke", label: "Fumigènes (Discret)", riskMod: -0.09, pcsMult: 0.85, munExtra: -1, desc: "Couverture maximale (-9% risque, -15% PCS)." }
+    };
+
+    const CREW_PERKS = {
+      chef: "Précision tir & coordination (+morale)",
+      tireur: "Acquisition cible (+5% butin)",
+      chargeur: "Cadence rechargement (-12% usure)",
+      pilote: "Franchissement & stabilité",
+      radio: "Relais alertes & pauses"
     };
 
     const RECRUIT_NAMES = [
@@ -460,6 +489,10 @@
     const pick = arr => arr[alea(arr.length)];
     const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, Math.round(v)));
 
+    function haptic(ms = 14) {
+      try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
+    }
+
     let audioCtx = null, sfxEnabled = false;
     function playSfx(type) {
       if (!sfxEnabled) return;
@@ -488,12 +521,12 @@
     function nouveauJeu(now = Date.now()) {
       return {
         bld: 100, mot: 100, chn: 100, car: 100, mun: 100,
-        pcs: 28, rat: 24, xp: 0, missionsOk: 0,
+        pcs: 28, rat: 24, xp: 0, missionsOk: 0, doctrine: "he",
         lastTs: now, mission: null, lastMissionId: "reco_01", lastDebrief: null,
         incidentsQueue: [], flags: [], historyByMission: {},
         sectorWins: { reco: 0, combat: 0, logistique: 0, meteo: 0, recrutement: 0 },
         gameOver: false,
-        log: ["Jumbo prêt (v7.2 — HUD blindé, cadrage & sprites).", "Radio en veille."],
+        log: ["Jumbo prêt (v8.0 — coupe 2D, fiches équipage, props).", "Radio en veille."],
         radioMsg: "", hasUnreadRadio: false,
         crew: [
           { id: "chef", poste: "Chef", nom: "Chef", vivant: true, mor: 88, fat: 12, xp: 0 },
@@ -513,6 +546,7 @@
         const base = nouveauJeu(now);
         return {
           ...base, ...p,
+          doctrine: DOCTRINES[p?.doctrine] ? p.doctrine : "he",
           sectorWins: { ...base.sectorWins, ...(p?.sectorWins || {}) },
           incidentsQueue: Array.isArray(p?.incidentsQueue) ? p.incidentsQueue.slice(0, 5) : [],
           flags: Array.isArray(p?.flags) ? p.flags : [],
@@ -535,22 +569,23 @@
     let toastTimer = null, animFrameId = null, lastAnimTs = 0;
     let recoilTimer = 0, shakeTimer = 0, weldTimer = 0;
     let mapNodesHitbox = [];
+    let hangarHits = [];
     const topoCache = new Map();
 
-    // Zones de patrouille séparées (glacis, flanc, arrière, radio)
+    // Zones de patrouille espacées pour éviter chevauchement avec chenilles et table
     const CREW_WAYPOINTS = [
-      [14, 65], [22, 66], [48, 65], [58, 66], [76, 65], [96, 65], [104, 66]
+      [13, 63], [22, 64], [48, 63], [59, 64], [75, 63], [96, 63], [105, 64]
     ];
     const crewAnim = state.crew.map((_, i) => ({
       x: CREW_WAYPOINTS[i % CREW_WAYPOINTS.length][0],
       y: CREW_WAYPOINTS[i % CREW_WAYPOINTS.length][1],
       targetIdx: i % CREW_WAYPOINTS.length,
-      nextMoveAt: Date.now() + 2200 + i * 1100,
+      nextMoveAt: Date.now() + 2600 + i * 1200,
       pauseUntil: 0
     }));
 
-    const dustParticles = Array.from({ length: 16 }, (_, i) => ({
-      x: 42 + (i * 7) % 22, y: 24 + (i * 11) % 34, speed: 0.08 + (i % 4) * 0.04
+    const dustParticles = Array.from({ length: 14 }, (_, i) => ({
+      x: 42 + (i * 7) % 22, y: 24 + (i * 11) % 32, speed: 0.08 + (i % 4) * 0.04
     }));
 
     const sparks = [];
@@ -663,14 +698,14 @@
         if (now >= (st.mission.nextReqTs || 0) && st.mission.reqsDone < 2) {
           const req = choisirScenarioMission(st, st.mission);
           st.incidentsQueue.push(req); st.mission.reqsDone++; st.mission.nextReqTs = now + 18 * 60000;
-          recoilTimer = 5; shakeTimer = 5; playSfx("alert");
+          recoilTimer = 5; shakeTimer = 5; playSfx("alert"); haptic(30);
           mettreEnPause(st, estVivant(st, "radio") ? `PAUSE — ${req.titre}` : "PAUSE — Requête");
           showToast(`Pause : ${req.titre}`); return;
         }
         if (st.mission.pack === "combat" && !st.mission.duelDone && Math.random() < Math.max(0.05, (0.28 + sec.duelBoost) * CFG.DUEL_CHANCE_SCALE)) {
           const duel = pick(DUELS);
           st.incidentsQueue.push(duel); st.mission.duelDone = true;
-          recoilTimer = 8; shakeTimer = 8; playSfx("cannon");
+          recoilTimer = 8; shakeTimer = 8; playSfx("cannon"); haptic(45);
           mettreEnPause(st, estVivant(st, "radio") ? `PAUSE — ${duel.titre}` : "PAUSE — Duel");
           showToast(`Duel : ${duel.titre}`); return;
         }
@@ -683,13 +718,15 @@
 
       if (st.mission && now >= st.mission.fin) {
         const mi = st.mission;
+        const doc = DOCTRINES[mi.doctrine || st.doctrine || "he"];
         const roll = Math.random();
         const issue = roll < 0.18 ? "critique" : roll < 0.58 ? "mitigee" : "reussie";
-        const mult = (estVivant(st, "tireur") ? 1.05 : 0.78) * (estVivant(st, "chargeur") ? 1.0 : 0.88) * (issue === "reussie" ? 1.2 : issue === "mitigee" ? 0.9 : 0.55);
+        const mult = (estVivant(st, "tireur") ? 1.05 : 0.78) * (estVivant(st, "chargeur") ? 1.0 : 0.88) * doc.pcsMult * (issue === "reussie" ? 1.2 : issue === "mitigee" ? 0.9 : 0.55);
         const pcsGain = Math.round((alea(mi.pcs[1] - mi.pcs[0] + 1) + mi.pcs[0]) * mult);
         const ratGain = Math.round((alea(mi.rat[1] - mi.rat[0] + 1) + mi.rat[0]) * mult);
         const xpGain = Math.round(mi.xp * (issue === "critique" ? 0.6 : 1));
-        const deg = issue === "critique" ? 16 : issue === "mitigee" ? 8 : 3;
+        const wearFactor = estVivant(st, "chargeur") ? 0.88 : 1.0;
+        const deg = (issue === "critique" ? 16 : issue === "mitigee" ? 8 : 3) * wearFactor;
         const dBld = Math.round(deg * (hasFlag(st, "pont_fragile") ? 1.15 : 1));
         const dMot = Math.round(deg * 0.65 * (hasFlag(st, "fuite_huile") ? 1.25 : 1));
         const dChn = Math.round(deg * 0.7 * (hasFlag(st, "chenille_tendue") ? 1.25 : 1));
@@ -701,7 +738,8 @@
         let recruitsGain = 0;
         if (mi.isRecruitMission) { recruitsGain = recruterMembres(st, issue === "critique" ? 1 : 2); ajouterLog(st, `RECRUTEMENT : ${recruitsGain} recrue(s).`); }
         let lossTxt = "Aucune perte";
-        if (!mi.isRecruitMission && Math.random() < mi.risque * (issue === "critique" ? 0.42 : 0.08) * CFG.MORTALITY_SCALE && vivants(st).length > 0) {
+        const riskEff = Math.max(0.02, mi.risque + doc.riskMod);
+        if (!mi.isRecruitMission && Math.random() < riskEff * (issue === "critique" ? 0.42 : 0.08) * CFG.MORTALITY_SCALE && vivants(st).length > 0) {
           const vic = pick(vivants(st)); vic.vivant = false; lossTxt = `${vic.nom} (${vic.poste}) tombé`; ajouterLog(st, `PERTE : ${lossTxt}.`);
         }
         if (mi.id === "flg_01") removeFlag(st, "depot_repere");
@@ -740,7 +778,7 @@
           occupied.delete(a.targetIdx);
           const free = CREW_WAYPOINTS.map((_, idx) => idx).filter(idx => !occupied.has(idx));
           if (free.length) { a.targetIdx = pick(free); occupied.add(a.targetIdx); }
-          a.nextMoveAt = now + 2600 + alea(3400);
+          a.nextMoveAt = now + 2800 + alea(3400);
         }
         const [tx, ty] = CREW_WAYPOINTS[a.targetIdx];
         const dx = tx - a.x, dy = ty - a.y;
@@ -751,6 +789,7 @@
     }
 
     function drawHangarCanvas(ctx, pw, ph, st, now) {
+      hangarHits = [];
       const { saison, mom } = getEnvContext(now);
       const enMission = !!st.mission && !forcePreviewTank;
       const radioOk = estVivant(st, "radio");
@@ -763,40 +802,39 @@
       const murOmbre = ["#191d28", "#212633", "#1a1526", "#0c0f19"][mom];
       ctx.fillStyle = mur; ctx.fillRect(0, 0, pw, ph);
 
-      // Cadrage remonté pour laisser respirer le HUD en bas
-      const s = Math.min(pw / CFG.W, (ph * 0.84) / CFG.H);
+      // Cadrage équilibré : laisse de la place au HUD en bas sans sol vide géant
+      const s = Math.min(pw / CFG.W, (ph * 0.76) / CFG.H);
       const shakeX = shakeTimer > 0 ? (Math.sin(now * 0.9) * 2.2) : 0;
       const offsetX = (pw - CFG.W * s) / 2 + shakeX;
-      const offsetY = Math.max(4, (ph * 0.78 - CFG.H * s) / 2);
+      const offsetY = Math.max(4, (ph * 0.72 - CFG.H * s) / 2);
 
       const r = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(Math.floor(offsetX + x * s), Math.floor(offsetY + y * s), Math.ceil(w * s), Math.ceil(h * s)); };
       const rond = (x, y, R, col) => { for (let d = -R; d <= R; d++) { const l = Math.round(Math.sqrt(R * R - d * d)); r(x - l, y + d, 2 * l + 1, 1, col); } };
+      const addHit = (x, y, w, h, action, payload) => {
+        hangarHits.push({ x: offsetX + x * s, y: offsetY + y * s, w: w * s, h: h * s, action, payload });
+      };
 
-      // Charpente & poutres au premier plan (comble l'espace haut)
+      // Charpente & palan
       for (let x = 4; x < CFG.W; x += 22) { r(x, -20, 3, 98, murOmbre); r(x + 3, -20, 1, 98, murClair); }
       r(-30, 4, CFG.W + 60, 3, "#14161e");
       r(-30, 18, CFG.W + 60, 2, murClair);
       r(54, 4, 2, 16, "#14161e"); r(51, 19, 8, 3, lampe ? "#ffe28a" : "#444c5e");
 
-      // Ouverture extérieure biseautée
+      // Ouverture extérieure (cliquable : météo & secteur)
       r(14, 22, 62, 48, "#14161e");
       r(16, 24, 58, 14, ["#8c6b86", "#4d7aa8", "#473c73", "#0d1229"][mom]);
       r(16, 38, 58, 10, ["#c48b9f", "#739ec4", "#6e5c94", "#182242"][mom]);
       r(16, 48, 58, 6, ["#e3b8a6", "#a8c6dc", "#9c7c8c", "#263252"][mom]);
       r(16, 54, 58, 14, saison === 0 && neige ? "#d6e2ef" : "#344a38");
       for (let x = 17; x < 73; x += 4) { const hArbre = 2 + ((x * 7) % 5); r(x, 54 - hArbre, 4, hArbre, saison === 0 && neige ? "#4a5d66" : "#243527"); }
+      addHit(14, 22, 62, 26, "weather", null);
 
       const tick = Math.floor(now / 150);
-      if (neige) for (let i = 0; i < 32; i++) r(17 + ((i * 9 + tick) % 55), 25 + ((i * 7 + tick * 2) % 42), 1, 1, "#ffffff");
+      if (neige) for (let i = 0; i < 30; i++) r(17 + ((i * 9 + tick) % 55), 25 + ((i * 7 + tick * 2) % 42), 1, 1, "#ffffff");
       if (pluie) {
-        for (let i = 0; i < 34; i++) r(17 + ((i * 7 + tick * 2) % 55), 25 + ((i * 11 + tick * 4) % 42), 1, 2, "#b8d7f5");
-        for (let i = 0; i < 7; i++) {
-          const rx = 18 + ((i * 8 + tick) % 52);
-          r(rx, 67, 2, 1, "rgba(210,235,255,0.75)");
-        }
+        for (let i = 0; i < 30; i++) r(17 + ((i * 7 + tick * 2) % 55), 25 + ((i * 11 + tick * 4) % 42), 1, 2, "#b8d7f5");
       }
 
-      // Cône lumineux & poussières
       if (lampe) {
         ctx.fillStyle = "rgba(255, 232, 145, 0.08)";
         ctx.beginPath();
@@ -807,21 +845,21 @@
         ctx.closePath(); ctx.fill();
       }
       dustParticles.forEach(p => {
-        const py = 26 + ((p.y + now * 0.004 * p.speed) % 40);
+        const py = 26 + ((p.y + now * 0.004 * p.speed) % 38);
         const px = p.x + Math.sin(now * 0.001 + p.x) * 2.2;
         r(px, py, 1, 1, "rgba(255, 244, 204, 0.35)");
       });
 
-      // Sol d'atelier avec plaques & trace d'huile
-      r(-30, 70, CFG.W + 60, 40, "#343742");
+      // Sol d'atelier compact + marquage
+      r(-30, 70, CFG.W + 60, 26, "#343742");
       r(-30, 70, CFG.W + 60, 2, "#677084");
-      for (let x = 0; x < CFG.W; x += 18) r(x, 70, 1, 36, "#252831");
+      for (let x = 0; x < CFG.W; x += 18) r(x, 70, 1, 22, "#252831");
       if (hasFlag(st, "fuite_huile") || st.mot < 70) r(34, 72, 14, 2, "rgba(16, 14, 12, 0.72)");
 
-      // Caisse à outils gauche
-      r(3, 62, 7, 8, "#4f5e3b"); r(3, 60, 7, 2, "#728754");
+      // Caisse à outils gauche (cliquable : Atelier)
+      r(3, 61, 7, 9, "#4f5e3b"); r(3, 59, 7, 2, "#87a35e"); r(5, 64, 3, 1, "#d4a64a");
+      addHit(1, 56, 12, 16, "workshop", null);
 
-      // Entités triées par profondeur Y (char + équipage)
       const drawables = [];
       if (!enMission) {
         drawables.push({
@@ -834,26 +872,19 @@
             const treadShift = forcePreviewTank ? Math.floor(now / 110) % 4 : 0;
             const mudLevel = (100 - st.chn) / 100 + (pluie || neige ? 0.35 : 0) + (hasFlag(st, "chenille_tendue") ? 0.25 : 0);
 
-            // Ombre portée nette au sol
-            r(20, 71, 43, 2, "#12141a");
-            r(22, 73, 39, 1, "rgba(10,12,16,0.5)");
+            r(20, 70, 43, 2, "#12141a");
 
             const jumbo = (dx, dy, uni) => {
               const t = (a, b, w, h, col) => r(tx + a + dx, ty + b + dy + susp, w, h, uni || col);
               const { base, clair, fonce, plaque, star, mud } = camo;
-              // Antenne & tourelle M4A3E2
               t(12, 4, 1, 13, "#8a94a2"); t(11, 13, 7, 2, fonce); t(15, 15, 5, 2, clair);
               t(10, 17, 14, 1, clair); t(8, 18, 18, 6, base);
-              // Étoile archive fine
               t(16, 19, 1, 1, star); t(14, 20, 5, 1, star); t(15, 21, 3, 1, star); t(14, 22, 1, 1, star); t(18, 22, 1, 1, star);
               t(26, 19, 3, 5, fonce);
-              // Canon 75mm
               t(29 + recoil, 20 + elev, 15, 1, clair);
               t(29 + recoil, 21 + elev, 15, 2, base);
               t(44 + recoil, 20 + elev, 1, 3, "#17141d");
-              // Surblindage & caisse
               t(2, 23, 6, 3, mud); t(5, 25, 28, 1, clair); t(2, 26, 34, 2, base); t(2, 28, 35, 1, plaque);
-              // Train de roulement lisible (galets clairs détachés)
               t(2, 30, 36, 4, "#17141d");
               [4, 10, 16, 22, 28, 34].forEach((bx, idx) => {
                 const shift = ((idx + treadShift) % 2) * 0.4;
@@ -868,6 +899,8 @@
             };
             [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(d => jumbo(d[0], d[1], "#16131c"));
             jumbo(0, 0);
+
+            addHit(tx, ty + 12, 46, 25, "cutaway", null);
 
             if (recoilTimer > 0) { rond(tx + 46, ty + 21 + elev, 3.5, "#ffe48f"); recoilTimer--; }
             if (st.mot < CFG.VISUAL_DAMAGE_THRESHOLD || hasFlag(st, "fuite_huile")) {
@@ -892,10 +925,13 @@
             y: a.y + 8,
             draw: () => {
               const px = Math.round(a.x), py = Math.round(a.y) + bob;
+              r(px - 1, py + 8, 5, 1, "rgba(10,12,16,0.55)");
               r(px, py, 3, 2, m.id === "chef" ? "#2f3d22" : "#3d502b");
               r(px, py + 2, 3, 2, "#f0b68c");
-              r(px, py + 4, 3, 4, "#586e37");
+              r(px, py + 4, 3, 3, "#586e37");
+              r(px, py + 7, 1, 1, "#24211d"); r(px + 2, py + 7, 1, 1, "#24211d");
               if (now < a.pauseUntil && m.id === "chef") r(px + 3, py + 2, 2, 1, "#d9e6f2");
+              addHit(px - 3, py - 2, 9, 13, "crew", i);
             }
           });
         });
@@ -903,12 +939,13 @@
 
       drawables.sort((a, b) => a.y - b.y).forEach(d => d.draw());
 
-      // Table radio droite
-      r(84, 66, 24, 2, "#734f32"); r(86, 68, 2, 6, "#4d3420"); r(104, 68, 2, 6, "#4d3420");
+      // Table radio droite (cliquable)
+      r(84, 66, 24, 2, "#734f32"); r(86, 68, 2, 4, "#4d3420"); r(104, 68, 2, 4, "#4d3420");
       r(89, 59, 11, 7, "#2a2e38");
       const ledOn = radioOk && Math.sin(now / 320) > 0;
       r(90, 60, 5, 2, radioOk ? (ledOn ? "#8cffaa" : "#43c568") : "#ff4a4a");
       r(101, 50, 1, 9, "#b5b8c2");
+      addHit(83, 49, 27, 23, "radio", null);
 
       const hasQueue = st.incidentsQueue.length > 0;
       if (radioOk && (hasQueue || (st.hasUnreadRadio && !!st.radioMsg))) {
@@ -949,54 +986,32 @@
       g.fillStyle = grad; g.fillRect(0, 0, pw, ph);
 
       g.fillStyle = theme.wood; g.globalAlpha = 0.34;
-      const woodCount = 7 + (pageIdx % 4);
-      for (let i = 0; i < woodCount; i++) {
-        const bx = pw * (0.06 + rng(i * 4) * 0.88);
-        const by = ph * (0.14 + rng(i * 4 + 1) * 0.62);
-        const rx = 28 + rng(i * 4 + 2) * 58;
-        const ry = 18 + rng(i * 4 + 3) * 34;
-        g.beginPath(); g.ellipse(bx, by, rx, ry, (rng(i) - 0.5) * 1.4, 0, Math.PI * 2); g.fill();
+      for (let i = 0; i < 7 + (pageIdx % 4); i++) {
+        g.beginPath();
+        g.ellipse(pw * (0.06 + rng(i * 4) * 0.88), ph * (0.14 + rng(i * 4 + 1) * 0.62), 28 + rng(i * 4 + 2) * 58, 18 + rng(i * 4 + 3) * 34, (rng(i) - 0.5) * 1.4, 0, Math.PI * 2);
+        g.fill();
       }
       g.globalAlpha = 1;
 
       g.strokeStyle = "rgba(104, 72, 42, 0.26)"; g.lineWidth = 1;
       for (let i = 0; i < 5; i++) {
-        const cx = pw * (0.16 + rng(40 + i) * 0.68);
-        const cy = ph * (0.2 + rng(50 + i) * 0.5);
-        for (let r = 16; r <= 56; r += 13) {
-          g.beginPath(); g.ellipse(cx, cy, r * 1.35, r * 0.78, (pageIdx * 0.5 + i) % Math.PI, 0, Math.PI * 2); g.stroke();
-        }
+        const cx = pw * (0.16 + rng(40 + i) * 0.68), cy = ph * (0.2 + rng(50 + i) * 0.5);
+        for (let r = 16; r <= 56; r += 13) { g.beginPath(); g.ellipse(cx, cy, r * 1.35, r * 0.78, (pageIdx * 0.5 + i) % Math.PI, 0, Math.PI * 2); g.stroke(); }
       }
 
       g.strokeStyle = theme.river; g.globalAlpha = 0.62; g.lineWidth = 6;
       g.beginPath();
-      if (pageIdx % 2 === 0) {
-        g.moveTo(pw * (0.2 + rng(70) * 0.5), 0);
-        g.bezierCurveTo(pw * 0.7, ph * 0.35, pw * 0.2, ph * 0.62, pw * (0.3 + rng(71) * 0.5), ph);
-      } else {
-        g.moveTo(0, ph * (0.28 + rng(72) * 0.35));
-        g.bezierCurveTo(pw * 0.4, ph * 0.72, pw * 0.65, ph * 0.22, pw, ph * (0.35 + rng(73) * 0.4));
-      }
+      if (pageIdx % 2 === 0) { g.moveTo(pw * (0.2 + rng(70) * 0.5), 0); g.bezierCurveTo(pw * 0.7, ph * 0.35, pw * 0.2, ph * 0.62, pw * (0.3 + rng(71) * 0.5), ph); }
+      else { g.moveTo(0, ph * (0.28 + rng(72) * 0.35)); g.bezierCurveTo(pw * 0.4, ph * 0.72, pw * 0.65, ph * 0.22, pw, ph * (0.35 + rng(73) * 0.4)); }
       g.stroke(); g.globalAlpha = 1;
 
       g.strokeStyle = theme.road; g.lineWidth = 2.2;
       for (let i = 0; i < 3; i++) {
-        g.beginPath();
-        g.moveTo(0, ph * (0.18 + i * 0.24 + rng(80 + i) * 0.08));
-        g.lineTo(pw * 0.5, ph * (0.34 + ((pageIdx + i) % 3) * 0.14));
-        g.lineTo(pw, ph * (0.22 + ((i + pageIdx * 2) % 4) * 0.16));
-        g.stroke();
+        g.beginPath(); g.moveTo(0, ph * (0.18 + i * 0.24 + rng(80 + i) * 0.08)); g.lineTo(pw * 0.5, ph * (0.34 + ((pageIdx + i) % 3) * 0.14)); g.lineTo(pw, ph * (0.22 + ((i + pageIdx * 2) % 4) * 0.16)); g.stroke();
       }
       g.strokeStyle = theme.rail; g.lineWidth = 1.6; g.setLineDash([7, 5]);
       g.beginPath(); g.moveTo(0, ph * (0.65 - (pageIdx % 3) * 0.12)); g.lineTo(pw, ph * (0.28 + (pageIdx % 2) * 0.34)); g.stroke();
       g.setLineDash([]);
-
-      g.strokeStyle = "rgba(42, 34, 24, 0.22)"; g.lineWidth = 1;
-      for (let x = 0; x < pw; x += 38) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, ph); g.stroke(); }
-      for (let y = 0; y < ph; y += 38) { g.beginPath(); g.moveTo(0, y); g.lineTo(pw, y); g.stroke(); }
-
-      g.fillStyle = "rgba(45, 36, 26, 0.55)"; g.font = "700 8px Menlo, monospace";
-      for (let x = 40; x < pw - 20; x += 76) g.fillText(`${pageIdx * 10 + Math.floor(x / 38)}`, x, 56);
 
       if (topoCache.size > 16) topoCache.clear();
       topoCache.set(key, off);
@@ -1007,44 +1022,34 @@
       const list = getFilteredMissions();
       const totalPages = Math.max(1, Math.ceil(list.length / CFG.PAGE_SIZE));
       mapPage = ((mapPage % totalPages) + totalPages) % totalPages;
-
       mapSlideOffset *= 0.72;
       if (Math.abs(mapSlideOffset) < 1) mapSlideOffset = 0;
 
       const tile = getTopoTile(mapPage, pw, ph);
-      ctx.save();
-      ctx.translate(mapSlideOffset, 0);
-      ctx.drawImage(tile, 0, 0);
+      ctx.save(); ctx.translate(mapSlideOffset, 0); ctx.drawImage(tile, 0, 0);
 
       const slice = list.slice(mapPage * CFG.PAGE_SIZE, (mapPage + 1) * CFG.PAGE_SIZE);
       const secPack = (slice[0] && slice[0].pack) || "reco";
       const secInfo = getSectorStatus(st, secPack);
+      const wins = (st.sectorWins && st.sectorWins[secPack]) || 0;
       const theme = MAP_THEMES[mapPage % MAP_THEMES.length];
 
-      const topPad = 56;
-      const usableH = Math.max(180, ph - topPad - 168);
-      const rows = Math.max(2, Math.ceil(slice.length / 2));
+      const topPad = 56, usableH = Math.max(180, ph - topPad - 178), rows = Math.max(2, Math.ceil(slice.length / 2));
       const pts = slice.map((m, idx) => {
-        const col = idx % 2;
-        const row = Math.floor(idx / 2);
+        const col = idx % 2, row = Math.floor(idx / 2);
         const jitterX = ((idx * 19 + mapPage * 11) % 14) - 7;
-        const x = pw * (col === 0 ? 0.16 : 0.57) + jitterX;
-        const y = topPad + ((row + 0.5) / rows) * usableH;
-        return { x, y, mission: m, idx };
+        return { x: pw * (col === 0 ? 0.16 : 0.57) + jitterX, y: topPad + ((row + 0.5) / rows) * usableH, mission: m, idx };
       });
 
       ctx.strokeStyle = "#2b2013"; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
-      for (let i = 0; i < pts.length - 1; i++) {
-        ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[i + 1].x, pts[i + 1].y); ctx.stroke();
-      }
+      for (let i = 0; i < pts.length - 1; i++) { ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[i + 1].x, pts[i + 1].y); ctx.stroke(); }
       ctx.setLineDash([]);
 
       const colors = { reco: "#2d6a3e", combat: "#8e2d26", logistique: "#7a5319", meteo: "#274c77", recrutement: "#5b2d75" };
       mapNodesHitbox = [];
 
       pts.forEach(p => {
-        const m = p.mission;
-        const sec = getSectorStatus(st, m.pack);
+        const m = p.mission, sec = getSectorStatus(st, m.pack);
         const costCar = Math.max(4, Math.round(m.car * sec.fuelMult));
         const canAfford = st.car >= costCar && st.mun >= m.mun && !st.mission && !st.gameOver;
         const active = st.mission && st.mission.id === m.id;
@@ -1057,17 +1062,15 @@
         ctx.fillText(`${p.idx + 1}`, p.x - (p.idx + 1 >= 10 ? 6 : 3), p.y + 3);
 
         const label = m.nom.replace(/^\[[^\]]+\]\s*/, "").slice(0, 17);
-        const lw = Math.min(138, pw * 0.34);
-        const lx = p.x + 13, ly = p.y - 9;
+        const lw = Math.min(138, pw * 0.34), lx = p.x + 13, ly = p.y - 9;
         ctx.fillStyle = "rgba(242, 229, 198, 0.94)"; ctx.fillRect(lx, ly, lw, 18);
         ctx.strokeStyle = canAfford ? "#4d3c25" : "#8c4a42"; ctx.lineWidth = 1; ctx.strokeRect(lx, ly, lw, 18);
         ctx.fillStyle = "#1f1810"; ctx.font = "700 8.5px Menlo, monospace"; ctx.fillText(label, lx + 4, ly + 12);
 
-        mapNodesHitbox.push({ x: p.x, y: p.y, r: 22, mission: m, costCar, canAfford });
+        mapNodesHitbox.push({ x: p.x, y: p.y, r: 24, mission: m, costCar, canAfford });
       });
 
-      const targetId = st.mission ? st.mission.id : st.lastMissionId;
-      const anchor = pts.find(p => p.mission.id === targetId) || pts[0];
+      const anchor = pts.find(p => p.mission.id === (st.mission ? st.mission.id : st.lastMissionId)) || pts[0];
       if (anchor) {
         const jx = Math.max(24, anchor.x - 16), jy = anchor.y - 20;
         ctx.fillStyle = "#1a140e"; ctx.fillRect(jx - 13, jy - 6, 26, 11);
@@ -1076,8 +1079,81 @@
       }
 
       ctx.fillStyle = "#2b2013"; ctx.font = "700 10px Menlo, monospace";
-      ctx.fillText(`Page ${mapPage + 1}/${totalPages} · ${theme.name} · ${secInfo.status}`, 12, ph - 150);
+      ctx.fillText(`P.${mapPage + 1}/${totalPages} · ${theme.name} · ${secInfo.status} (${Math.min(3, wins)}/3)`, 12, ph - 160);
       ctx.restore();
+    }
+
+    function drawCutawayCanvas(canvas, st) {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width, h = canvas.height;
+      ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "#15120e"; ctx.fillRect(0, 0, w, h);
+
+      // Grille atelier
+      ctx.strokeStyle = "rgba(212, 166, 74, 0.14)";
+      for (let x = 0; x < w; x += 16) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+      for (let y = 0; y < h; y += 16) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+      const colFor = v => v >= 65 ? "#68d37c" : v >= 35 ? "#f2c45a" : "#e86258";
+      // Coupe 75mm + tourelle
+      ctx.fillStyle = "#2c2822"; ctx.fillRect(26, 22, 150, 34);
+      ctx.strokeStyle = colFor(st.bld); ctx.lineWidth = 2; ctx.strokeRect(26, 22, 150, 34);
+      ctx.fillStyle = "#8d9ba6"; ctx.fillRect(176, 33, 62, 10);
+      ctx.fillStyle = "#efe5cf"; ctx.font = "700 9px Menlo, monospace";
+      ctx.fillText(`TOURELLE / 75MM · BLD ${st.bld}%`, 34, 37);
+      ctx.fillText(`RÂTELIER MUN : ${st.mun}%`, 34, 50);
+
+      // Caisse : équipage + moteur
+      ctx.fillStyle = "#25211c"; ctx.fillRect(14, 62, 232, 54);
+      ctx.strokeStyle = colFor(st.mot); ctx.strokeRect(14, 62, 232, 54);
+      ctx.fillStyle = "#3a332a"; ctx.fillRect(22, 70, 128, 38);
+      ctx.fillStyle = "#efe5cf"; ctx.fillText("POSTE COMBAT (5)", 28, 84);
+      ctx.fillStyle = "#b5a486"; ctx.font = "700 8px Menlo, monospace";
+      ctx.fillText(`VIVANTS : ${vivants(st).length}/5`, 28, 99);
+
+      ctx.fillStyle = "#2c241d"; ctx.fillRect(156, 70, 82, 38);
+      ctx.strokeStyle = colFor(st.mot); ctx.strokeRect(156, 70, 82, 38);
+      ctx.fillStyle = "#efe5cf"; ctx.font = "700 8.5px Menlo, monospace";
+      ctx.fillText(`MOT ${st.mot}%`, 162, 85);
+      ctx.fillStyle = "#b5a486"; ctx.fillText(`CAR ${st.car}%`, 162, 99);
+
+      // Chenilles
+      ctx.fillStyle = "#110f0d"; ctx.fillRect(18, 122, 224, 22);
+      ctx.strokeStyle = colFor(st.chn); ctx.strokeRect(18, 122, 224, 22);
+      ctx.fillStyle = "#efe5cf"; ctx.font = "700 9px Menlo, monospace";
+      ctx.fillText(`TRAIN DE ROULEMENT / CHN ${st.chn}%`, 26, 136);
+    }
+
+    function openCutawayModal() {
+      openModal("Coupe 2D — M4A3E2 Jumbo", "Diagnostic des compartiments. Réparation rapide directe en PCS :", [
+        { label: "Blindage +25% (Tourelle/Caisse)", meta: "9 PCS", disabled: state.pcs < 9, onClick: () => { state.bld = clamp(state.bld + 25); state.pcs -= 9; weldTimer = 18; finishAction("Blindage réparé"); } },
+        { label: "Moteur +25% (Continental)", meta: "9 PCS", disabled: state.pcs < 9, onClick: () => { state.mot = clamp(state.mot + 25); state.pcs -= 9; weldTimer = 18; finishAction("Moteur révisé"); } },
+        { label: "Chenilles +30%", meta: "7 PCS", disabled: state.pcs < 7, onClick: () => { state.chn = clamp(state.chn + 30); state.pcs -= 7; weldTimer = 18; finishAction("Chenilles remplacées"); } }
+      ]);
+      const body = document.getElementById("modalBody");
+      const cv = document.createElement("canvas");
+      cv.className = "cutaway-canvas"; cv.width = 260; cv.height = 158;
+      body.insertBefore(cv, body.firstChild);
+      drawCutawayCanvas(cv, state);
+    }
+
+    function openCrewModal(idx) {
+      const m = state.crew[idx]; if (!m) return;
+      const items = [];
+      if (m.vivant) {
+        items.push({
+          label: "Repos ciblé (-30 FAT, +10 MOR)", meta: "2 RAT",
+          disabled: state.rat < 2,
+          onClick: () => { state.rat -= 2; m.fat = clamp(m.fat - 30); m.mor = clamp(m.mor + 10); finishAction(`${m.nom} reposé`); }
+        });
+      } else {
+        items.push({
+          label: "Affecter une recrue", meta: "12R / 6P",
+          disabled: state.rat < 12 || state.pcs < 6,
+          onClick: () => { state.rat -= 12; state.pcs -= 6; recruterMembres(state, 1); finishAction(`Remplacement affecté au poste ${m.poste}`); }
+        });
+      }
+      openModal(`${m.poste} — ${m.nom}`, `État : ${m.vivant ? "OK" : "HS"}\nMoral : ${m.mor}% · Fatigue : ${m.fat}% · XP : ${m.xp}\nRôle : ${CREW_PERKS[m.id] || ""}`, items);
     }
 
     function drawPortraitCanvas(canvas, m) {
@@ -1085,8 +1161,7 @@
       ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, canvas.width, canvas.height);
       const px = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x * 3, y * 3, w * 3, h * 3); };
       px(0, 0, 12, 12, "#191511");
-      const helm = m.vivant ? "#5e703b" : "#5a3232";
-      const skin = m.vivant ? "#e6b38a" : "#9c7c76";
+      const helm = m.vivant ? "#5e703b" : "#5a3232", skin = m.vivant ? "#e6b38a" : "#9c7c76";
       px(3, 2, 6, 2, helm); px(2, 3, 8, 2, helm); px(3, 5, 6, 4, skin);
       px(4, 6, 1, 1, "#1e1a16"); px(7, 6, 1, 1, "#1e1a16");
       px(2, 9, 8, 3, m.vivant ? "#47572c" : "#3d2424");
@@ -1095,7 +1170,7 @@
     function renderBarracks(st) {
       const panel = document.getElementById("barracksPanel");
       const cards = st.crew.map((m, idx) => `
-        <div class="soldier-card">
+        <div class="soldier-card" data-crew="${idx}">
           <canvas id="pCanvas_${idx}" class="portrait-canvas" width="36" height="36"></canvas>
           <div class="soldier-info">
             <div class="soldier-name">${m.poste} — ${m.nom}</div>
@@ -1106,6 +1181,7 @@
       `).join("");
       const flagsTxt = (st.flags && st.flags.length) ? `Flags actifs : ${st.flags.join(", ")}\n\n` : "";
       panel.innerHTML = `${cards}<div class="log-box">${flagsTxt}${st.log.join("\n")}</div>`;
+      panel.querySelectorAll(".soldier-card").forEach(el => el.addEventListener("click", () => openCrewModal(Number(el.dataset.crew))));
       st.crew.forEach((m, idx) => { const cv = document.getElementById(`pCanvas_${idx}`); if (cv) drawPortraitCanvas(cv, m); });
     }
 
@@ -1132,6 +1208,7 @@
       document.getElementById("tabMap").classList.toggle("active", v === "map");
       document.getElementById("tabBarracks").classList.toggle("active", v === "barracks");
       cz.style.display = v === "barracks" ? "none" : "block";
+      document.getElementById("tapHint").classList.toggle("hidden", v !== "hangar");
       document.getElementById("mapFilterBar").classList.toggle("visible", v === "map");
       document.getElementById("barracksPanel").classList.toggle("visible", v === "barracks");
       if (v === "barracks") renderBarracks(state);
@@ -1156,7 +1233,7 @@
       statusEl.textContent = st.gameOver ? "GAME OVER — RESET"
         : enPause ? `PAUSE (${st.incidentsQueue.length})`
         : st.mission ? `MISSION (${remMin}m)`
-        : forcePreviewTank ? "APERÇU JUMBO" : "M4A3E2 JUMBO";
+        : forcePreviewTank ? "TEST JUMBO" : "M4A3E2 JUMBO";
 
       document.getElementById("rankSub").textContent = `${getRank(st)} · ${st.missionsOk} missions`;
       document.getElementById("resLine").textContent = `PCS:${st.pcs} RAT:${st.rat} XP:${st.xp}`;
@@ -1209,8 +1286,8 @@
         btns.push({ label: "Carte (50)", cls: "primary", disabled: !!st.mission, onClick: () => setView("map") });
         btns.push({ label: "Atelier", cls: "", disabled: !!st.mission, onClick: openWorkshopModal });
         btns.push({ label: "Ravitaillement", cls: "", disabled: !!st.mission, onClick: openSupplyModal });
-        btns.push({ label: "Baraquement", cls: "", onClick: () => setView("barracks") });
-        btns.push({ label: st.lastDebrief ? "Débrief" : (forcePreviewTank ? "Sortie" : "Aperçu"), cls: "", onClick: st.lastDebrief ? openDebriefModal : () => { forcePreviewTank = !forcePreviewTank; } });
+        btns.push({ label: "Coupe 2D", cls: "", onClick: openCutawayModal });
+        btns.push({ label: st.lastDebrief ? "Débrief" : (forcePreviewTank ? "Stop test" : "Test tir"), cls: "", onClick: st.lastDebrief ? openDebriefModal : () => { forcePreviewTank = !forcePreviewTank; if (forcePreviewTank) { recoilTimer = 6; playSfx("cannon"); haptic(25); } } });
         btns.push({ label: "Reset", cls: "danger", onClick: resetCampaign });
       }
       dock.innerHTML = "";
@@ -1237,16 +1314,24 @@
     function confirmMission(m, costCar) {
       const mins = Math.max(10, Math.round(m.min * CFG.MISSION_TIME_SCALE));
       const sec = getSectorStatus(state, m.pack);
-      openModal(m.nom, `Secteur : ${sec.name} (${sec.status})\nDurée : ${mins} min · Coût : -${costCar} CAR / -${m.mun} MUN · XP : ${m.xp}`, [
+      const doc = DOCTRINES[state.doctrine || "he"];
+      const munCost = Math.max(1, m.mun + doc.munExtra);
+      openModal(m.nom, `Secteur : ${sec.name} (${sec.status})\nDurée : ${mins} min · Coût : -${costCar} CAR / -${munCost} MUN · XP : ${m.xp}\nDoctrine : ${doc.label}`, [
+        ...Object.values(DOCTRINES).map(d => ({
+          label: `${state.doctrine === d.id ? "● " : "○ "}${d.label}`,
+          meta: d.desc.split(",")[0],
+          onClick: () => { state.doctrine = d.id; sauverEtat(state); closeModal(); confirmMission(m, costCar); }
+        })),
         {
           label: "Lancer la mission", meta: "DÉPART",
+          disabled: state.mun < munCost,
           onClick: () => {
             const now = Date.now();
-            state.car = clamp(state.car - costCar); state.mun = clamp(state.mun - m.mun);
-            forcePreviewTank = false; state.hasUnreadRadio = false; playSfx("cannon"); recoilTimer = 5;
-            state.mission = { ...m, debut: now, fin: now + mins * 60000, nextMsgTs: now + 4 * 60000, nextReqTs: now + Math.max(3, Math.round(mins * 0.35)) * 60000, msgIdx: 0, reqsDone: 0, duelDone: false, paused: false, pausedAt: null };
+            state.car = clamp(state.car - costCar); state.mun = clamp(state.mun - munCost);
+            forcePreviewTank = false; state.hasUnreadRadio = false; playSfx("cannon"); recoilTimer = 5; haptic(30);
+            state.mission = { ...m, doctrine: state.doctrine, debut: now, fin: now + mins * 60000, nextMsgTs: now + 4 * 60000, nextReqTs: now + Math.max(3, Math.round(mins * 0.35)) * 60000, msgIdx: 0, reqsDone: 0, duelDone: false, paused: false, pausedAt: null };
             state.radioMsg = estVivant(state, "radio") ? m.msgs[0] : "Silence radio.";
-            ajouterLog(state, `Départ : ${m.nom} (${mins}m).`);
+            ajouterLog(state, `Départ : ${m.nom} [${doc.id.toUpperCase()}] (${mins}m).`);
             sauverEtat(state); closeModal(); setView("hangar"); renderHud(state, now); showToast(`${m.nom} lancée`);
           }
         }
@@ -1258,7 +1343,7 @@
       openModal(`${inc.titre} (PAUSE)`, inc.desc, inc.choix.map(ch => ({
         label: ch.label, meta: `-${ch.munCost} MUN`,
         onClick: () => {
-          if (ch.munCost > 0) { playSfx("cannon"); recoilTimer = 5; } else playSfx("radio");
+          if (ch.munCost > 0) { playSfx("cannon"); recoilTimer = 5; haptic(25); } else playSfx("radio");
           state.mun = clamp(state.mun - ch.munCost); state.bld = clamp(state.bld + ch.bld); state.mot = clamp(state.mot + ch.mot); state.chn = clamp(state.chn + ch.chn); state.pcs += ch.pcs || 0;
           addFlag(state, ch.flagAdd); state.crew.forEach(m => { if (m.vivant) { m.mor = clamp(m.mor + ch.mor); m.fat = clamp(m.fat + ch.fat); } });
           state.radioMsg = ch.msg; state.hasUnreadRadio = true; ajouterLog(state, `[${inc.titre}] ${ch.msg}`);
@@ -1281,6 +1366,23 @@
       openModal(`Ravitaillement (RAT : ${state.rat})`, null, [
         { label: "Plein carburant", meta: "6 RAT", disabled: state.rat < 6, onClick: () => { state.car = 100; state.rat -= 6; finishAction("Plein carburant"); } },
         { label: "Stock munitions", meta: "7 RAT", disabled: state.rat < 7, onClick: () => { state.mun = 100; state.rat -= 7; finishAction("Munitions rechargées"); } }
+      ]);
+    }
+
+    function openRadioModal() {
+      openModal("Poste Radio — Journal", state.log.slice(0, 6).join("\n"), [
+        { label: "Tester tonalité radio", meta: "SFX", onClick: () => { playSfx("radio"); haptic(12); showToast("Signal OK"); } }
+      ]);
+    }
+
+    function openWeatherModal() {
+      const { saison, mom } = getEnvContext();
+      const sNames = ["Hiver", "Printemps", "Été", "Automne"];
+      const mNames = ["Aube", "Jour", "Crépuscule", "Nuit"];
+      const tempTxt = meteo.temp !== null ? `${meteo.temp}°C (code ${meteo.code})` : "Non géolocalisée";
+      const secTxt = Object.entries(SECTOR_META).map(([k, v]) => `${v.name} : ${getSectorStatus(state, k).status}`).join(" · ");
+      openModal("Météo & Secteurs", `Saison : ${sNames[saison]} · Moment : ${mNames[mom]}\nMétéo : ${tempTxt}\n\n${secTxt}`, [
+        { label: "Ouvrir la Carte (50)", meta: "MAP", onClick: () => { closeModal(); setView("map"); } }
       ]);
     }
 
@@ -1334,13 +1436,20 @@
         if (hit && hit.canAfford) confirmMission(hit.mission, hit.costCar);
         return;
       }
-      if (state.incidentsQueue.length > 0) openIncidentModal();
-      else { state.hasUnreadRadio = false; forcePreviewTank = !forcePreviewTank; }
+      if (state.incidentsQueue.length > 0) { openIncidentModal(); return; }
+      const hit = hangarHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h);
+      if (!hit) return;
+      haptic(12);
+      if (hit.action === "cutaway") openCutawayModal();
+      else if (hit.action === "crew") openCrewModal(hit.payload);
+      else if (hit.action === "radio") { state.hasUnreadRadio = false; openRadioModal(); }
+      else if (hit.action === "workshop") openWorkshopModal();
+      else if (hit.action === "weather") openWeatherModal();
     });
 
     document.getElementById("radioStrip").addEventListener("click", () => {
       if (state.incidentsQueue.length > 0) openIncidentModal();
-      else { state.hasUnreadRadio = false; renderHud(state, Date.now()); }
+      else { state.hasUnreadRadio = false; openRadioModal(); renderHud(state, Date.now()); }
     });
 
     document.getElementById("tabHangar").addEventListener("click", () => setView("hangar"));
