@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#15120f" />
+  <meta name="theme-color" content="#12141a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -11,19 +11,20 @@
   <title>Blindé Hangar — M4A3E2 Jumbo</title>
   <style>
     :root {
-      --bg: #0e0c0a;
-      --metal: #211d18;
-      --rivet: #645747;
-      --border: #4e4234;
-      --parchment: #c6b082;
-      --text: #efe5cf;
-      --muted: #b5a486;
-      --ok: #68d37c;
+      --bg: #0c0d10;
+      --surface: rgba(24, 26, 32, 0.84);
+      --surface-solid: #171920;
+      --border: rgba(255, 241, 210, 0.14);
+      --accent: #e0b35a;
+      --text: #f3ede0;
+      --muted: #9da4b2;
+      --ok: #5fd38d;
       --warn: #f2c45a;
-      --danger: #e86258;
-      --radio: #ffe49c;
-      --accent: #d4a64a;
-      --bevel: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+      --danger: #eb645b;
+      --radio: #ffe5a3;
+      --r-lg: 14px;
+      --r-md: 10px;
+      --r-sm: 8px;
     }
 
     *, *::before, *::after {
@@ -35,232 +36,209 @@
     html, body {
       margin: 0; padding: 0; width: 100%; height: 100%;
       background: var(--bg); color: var(--text);
-      font-family: "Menlo", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", ui-sans-serif, system-ui, sans-serif;
       overflow: hidden;
     }
 
     .shell {
       display: flex; flex-direction: column; height: 100dvh; max-width: 560px; margin: 0 auto;
-      background: var(--metal); border-left: 2px solid var(--border); border-right: 2px solid var(--border);
-      box-shadow: inset 0 0 0 1px rgba(255, 232, 185, 0.07);
+      background: var(--surface-solid);
+      border-left: 1px solid var(--border); border-right: 1px solid var(--border);
       padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
     }
 
     .top-strip {
-      position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 12px; background: linear-gradient(180deg, #2d261e, #181410);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 12px; background: rgba(18, 20, 26, 0.96);
       border-bottom: 1px solid var(--border); flex-shrink: 0;
     }
-    .top-strip::before, .top-strip::after {
-      content: ""; width: 5px; height: 5px; border-radius: 1px; background: var(--rivet);
-      box-shadow: 0 0 0 1px #110e0b; flex-shrink: 0;
-    }
-
-    .brand-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .tank-badge {
-      width: 36px; height: 18px; border: 1px solid var(--border); background: #14110e;
-      clip-path: var(--bevel); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+      width: 38px; height: 22px; border-radius: var(--r-sm);
+      border: 1px solid var(--border); background: rgba(255,255,255,0.04);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .tank-badge svg { width: 28px; height: 14px; display: block; }
-    .brand-title { font-size: 12px; font-weight: 700; color: var(--warn); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.04em; }
+    .brand-title { font-size: 12.5px; font-weight: 700; color: var(--text); letter-spacing: 0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .brand-title.pause, .brand-title.gameover { color: var(--danger); }
-    .brand-sub { font-size: 9px; color: var(--muted); white-space: nowrap; }
-    .top-right { display: flex; align-items: center; gap: 6px; }
-    .res-pill { font-size: 10px; font-weight: 700; color: var(--text); white-space: nowrap; }
+    .brand-sub { font-size: 10px; color: var(--muted); white-space: nowrap; }
+    .top-right { display: flex; align-items: center; gap: 7px; }
+    .res-pill { font-size: 10.5px; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .audio-btn {
-      appearance: none; border: 1px solid var(--border); background: #181410; color: var(--muted);
-      clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
-      padding: 5px 8px; min-height: 30px; font-family: inherit; font-size: 9px; font-weight: 700; cursor: pointer;
+      appearance: none; border: 1px solid var(--border); border-radius: var(--r-sm);
+      background: rgba(255,255,255,0.05); color: var(--muted);
+      padding: 5px 9px; min-height: 30px; font-family: inherit; font-size: 10px; font-weight: 700; cursor: pointer;
     }
-    .audio-btn.on { color: var(--ok); border-color: var(--ok); }
+    .audio-btn.on { color: var(--ok); border-color: rgba(95, 211, 141, 0.5); }
 
     .view-tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr); background: #17130f;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      padding: 6px 10px; background: rgba(15, 17, 22, 0.96);
       border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 6;
     }
     .tab-btn {
-      appearance: none; border: 0; border-right: 1px solid var(--border); background: #1c1813;
-      color: var(--muted); font-family: inherit; font-size: 10.5px; font-weight: 700; padding: 10px 6px; min-height: 38px;
-      cursor: pointer; transition: background 0.2s ease, color 0.2s ease; letter-spacing: 0.03em;
+      appearance: none; border: 1px solid transparent; border-radius: var(--r-sm);
+      background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 11px; font-weight: 600; padding: 7px 6px; min-height: 34px;
+      cursor: pointer; transition: all 0.18s ease;
     }
-    .tab-btn:last-child { border-right: 0; }
-    .tab-btn.active { background: linear-gradient(180deg, #3c3226, #262019); color: var(--warn); box-shadow: inset 0 -2px 0 var(--accent); }
+    .tab-btn.active { background: rgba(224, 179, 90, 0.16); color: var(--warn); border-color: rgba(224, 179, 90, 0.35); }
 
     .viewport { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
     .canvas-zone {
-      position: relative; flex: 1 1 auto; min-height: 0; background: #141822;
-      transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative; flex: 1 1 auto; min-height: 0; background: #12151f;
+      transition: opacity 0.2s ease, transform 0.24s ease;
     }
-    .canvas-zone.view-enter { opacity: 0.72; transform: translateY(6px); }
+    .canvas-zone.view-enter { opacity: 0.75; transform: translateY(4px); }
     canvas#sceneCanvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; touch-action: manipulation; }
 
     .tap-hint {
-      position: absolute; left: 8px; top: 8px; z-index: 4; pointer-events: none;
-      background: rgba(18, 15, 12, 0.78); border: 1px solid rgba(212, 166, 74, 0.35);
-      clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
-      padding: 3px 7px; font-size: 8.5px; color: var(--muted);
+      position: absolute; left: 10px; top: 10px; z-index: 4; pointer-events: none;
+      background: rgba(16, 18, 24, 0.72); backdrop-filter: blur(8px);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 4px 10px; font-size: 10px; color: var(--text);
     }
     .tap-hint.hidden { display: none; }
 
     .map-overlay-bar {
-      position: absolute; left: 8px; right: 8px; top: 8px; display: none; gap: 4px; flex-wrap: wrap; z-index: 5;
+      position: absolute; left: 10px; right: 10px; top: 10px; display: none; gap: 5px; flex-wrap: wrap; z-index: 5;
     }
     .map-overlay-bar.visible { display: flex; }
     .chip-btn {
-      appearance: none; border: 1px solid var(--border); background: rgba(27, 22, 17, 0.94); color: var(--text);
-      clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
-      padding: 5px 8px; min-height: 30px; font-family: inherit; font-size: 9.5px; font-weight: 700;
-      cursor: pointer; transition: transform 0.14s ease, background 0.18s ease;
+      appearance: none; border: 1px solid var(--border); border-radius: 999px;
+      background: rgba(20, 22, 28, 0.88); backdrop-filter: blur(8px); color: var(--text);
+      padding: 5px 10px; min-height: 30px; font-family: inherit; font-size: 10px; font-weight: 600; cursor: pointer;
     }
-    .chip-btn:active { transform: scale(0.95); }
-    .chip-btn.active { background: var(--parchment); color: #1f1912; border-color: #fff0cc; }
+    .chip-btn.active { background: var(--accent); color: #161410; border-color: transparent; }
 
     .hud-overlay {
-      position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 6;
-      display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+      position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 6;
+      display: flex; flex-direction: column; gap: 7px; pointer-events: none;
     }
 
     .dash-panel {
-      position: relative;
-      background: linear-gradient(180deg, rgba(28, 23, 18, 0.93), rgba(16, 13, 10, 0.96));
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(212, 166, 74, 0.42);
-      box-shadow: inset 0 0 0 1px rgba(255, 232, 185, 0.06), 0 6px 18px rgba(0, 0, 0, 0.55);
-      clip-path: var(--bevel);
-      padding: 7px 10px 8px;
-      display: flex; flex-direction: column; gap: 5px; pointer-events: auto;
+      background: var(--surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: var(--r-lg);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      padding: 9px 11px; display: flex; flex-direction: column; gap: 7px; pointer-events: auto;
     }
 
     .mission-prog {
-      display: none; align-items: center; gap: 7px; font-size: 8.6px; font-weight: 700; color: var(--warn);
-      padding-bottom: 3px; border-bottom: 1px solid rgba(90, 79, 65, 0.45);
+      display: none; align-items: center; gap: 8px; font-size: 10px; font-weight: 600; color: var(--warn);
     }
     .mission-prog.visible { display: flex; }
-    .prog-track { flex: 1 1 auto; height: 4px; background: #100d0a; border: 1px solid rgba(90, 79, 65, 0.7); overflow: hidden; }
-    .prog-fill { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--ok)); transition: width 0.3s ease; }
+    .prog-track { flex: 1 1 auto; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
+    .prog-fill { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--ok)); transition: width 0.3s ease; }
 
-    .dash-rows { display: flex; flex-direction: column; gap: 4px; }
-    .dash-row { display: grid; gap: 6px; }
+    .dash-rows { display: flex; flex-direction: column; gap: 6px; }
+    .dash-row { display: grid; gap: 8px; }
     .dash-row.top { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .dash-row.bot { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: center; }
 
-    .gauge-cell {
-      display: flex; flex-direction: column; gap: 2px; min-width: 0;
-      padding: 2px 4px; background: rgba(12, 10, 8, 0.55); border-left: 2px solid rgba(212, 166, 74, 0.45);
-    }
-    .gauge-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 8.2px; font-weight: 700; gap: 2px; }
-    .gauge-lbl { color: var(--muted); letter-spacing: 0.03em; }
+    .gauge-cell { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .gauge-head { display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 600; }
+    .gauge-lbl { color: var(--muted); }
     .gauge-val { color: var(--text); font-variant-numeric: tabular-nums; }
-    .gauge-track { height: 4px; background: #0d0b09; overflow: hidden; }
-    .gauge-fill { display: block; height: 100%; transition: width 0.25s ease; }
+    .gauge-track { height: 3px; border-radius: 999px; background: rgba(255,255,255,0.11); overflow: hidden; }
+    .gauge-fill { display: block; height: 100%; border-radius: 999px; transition: width 0.25s ease; }
 
     .wx-badge {
-      font-size: 8.4px; font-weight: 700; color: var(--warn);
-      padding: 3px 6px; background: rgba(45, 37, 27, 0.85); border: 1px solid rgba(212, 166, 74, 0.4);
-      white-space: nowrap;
+      font-size: 9.5px; font-weight: 700; color: var(--warn);
+      padding: 3px 8px; border-radius: 999px;
+      background: rgba(224, 179, 90, 0.14); border: 1px solid rgba(224, 179, 90, 0.3); white-space: nowrap;
     }
 
     .radio-strip {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding-top: 3px; border-top: 1px solid rgba(90, 79, 65, 0.45);
-      font-size: 9.2px; color: var(--radio); cursor: pointer;
+      padding-top: 5px; border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 10.5px; color: var(--radio); cursor: pointer;
     }
-    .radio-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .led { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 6px var(--ok); flex-shrink: 0; }
-    .radio-strip.dead .led { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
-    .radio-strip.alert .led { background: var(--warn); box-shadow: 0 0 6px var(--warn); }
-    .radio-strip.dead { color: #ff8c8c; }
+    .radio-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+    .led { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); flex-shrink: 0; }
+    .radio-strip.dead .led { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+    .radio-strip.alert .led { background: var(--warn); box-shadow: 0 0 8px var(--warn); }
+    .radio-strip.dead { color: #ff9c94; }
     .radio-msg { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .radio-meta { color: var(--muted); font-size: 8.4px; white-space: nowrap; }
+    .radio-meta { color: var(--muted); font-size: 9.5px; font-weight: 600; white-space: nowrap; }
 
-    .action-dock { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; pointer-events: auto; }
+    .action-dock { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; pointer-events: auto; }
     .dock-btn {
-      appearance: none; border: 1px solid rgba(212, 166, 74, 0.38);
-      clip-path: var(--bevel);
-      background: linear-gradient(180deg, rgba(44, 38, 30, 0.94), rgba(25, 21, 17, 0.96));
-      backdrop-filter: blur(5px); color: var(--text);
-      font-family: inherit; font-size: 10px; font-weight: 700; padding: 9px 6px; min-height: 44px;
-      cursor: pointer; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      appearance: none; border: 1px solid var(--border); border-radius: var(--r-md);
+      background: var(--surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      color: var(--text); font-family: inherit; font-size: 11px; font-weight: 600;
+      padding: 9px 7px; min-height: 42px; cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
       transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
     }
-    .dock-btn:active { transform: scale(0.95); }
-    .dock-btn.primary { border-color: var(--warn); color: #ffe9ad; box-shadow: inset 0 0 0 1px rgba(242, 196, 90, 0.32); }
-    .dock-btn.alert { border-color: var(--danger); color: #ffe0dd; box-shadow: inset 0 0 0 1px rgba(232, 98, 88, 0.45); }
-    .dock-btn.danger { border-color: #8f3b38; color: #ffaba5; }
-    .dock-btn:disabled { opacity: 0.4; pointer-events: none; }
+    .dock-btn:active { transform: scale(0.96); }
+    .dock-btn.primary { background: rgba(224, 179, 90, 0.22); border-color: rgba(242, 196, 90, 0.65); color: #fff1c2; }
+    .dock-btn.alert { background: rgba(235, 100, 91, 0.22); border-color: var(--danger); color: #ffe2e0; }
+    .dock-btn.danger { border-color: rgba(235, 100, 91, 0.45); color: #ffaba5; }
+    .dock-btn:disabled { opacity: 0.42; pointer-events: none; }
 
     .barracks-panel {
-      display: none; flex: 1 1 auto; overflow-y: auto; padding: 9px 9px 180px; gap: 7px; flex-direction: column;
-      background: repeating-linear-gradient(0deg, #1b1713 0px, #1b1713 24px, #181410 25px); -webkit-overflow-scrolling: touch;
-      animation: panelFade 0.22s ease;
+      display: none; flex: 1 1 auto; overflow-y: auto; padding: 10px 10px 190px; gap: 8px; flex-direction: column;
+      background: #14161c; -webkit-overflow-scrolling: touch; animation: panelFade 0.2s ease;
     }
     .barracks-panel.visible { display: flex; }
-    @keyframes panelFade {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    @keyframes panelFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
     .soldier-card {
-      background: linear-gradient(180deg, #2d261e, #201b15); border: 1px solid var(--border);
-      clip-path: var(--bevel); padding: 8px 11px; display: flex; align-items: center; gap: 10px; cursor: pointer;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: var(--r-md);
+      padding: 9px 12px; display: flex; align-items: center; gap: 10px; cursor: pointer;
     }
-    .soldier-card:active { transform: scale(0.99); }
-    .portrait-canvas { width: 34px; height: 34px; border: 1px solid var(--rivet); background: #14110e; image-rendering: pixelated; flex-shrink: 0; }
+    .portrait-canvas { width: 36px; height: 36px; border-radius: var(--r-sm); border: 1px solid var(--border); background: #101217; image-rendering: pixelated; flex-shrink: 0; }
     .soldier-info { flex: 1 1 auto; min-width: 0; }
-    .soldier-name { font-size: 11.5px; font-weight: 700; color: var(--text); }
-    .soldier-meta { font-size: 9.5px; color: var(--muted); margin-top: 2px; }
-    .badge-ok { color: var(--ok); font-size: 10px; font-weight: 700; }
-    .badge-hs { color: var(--danger); font-size: 10px; font-weight: 700; }
+    .soldier-name { font-size: 12px; font-weight: 700; color: var(--text); }
+    .soldier-meta { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .badge-ok { color: var(--ok); font-size: 10.5px; font-weight: 700; }
+    .badge-hs { color: var(--danger); font-size: 10.5px; font-weight: 700; }
 
     .log-box {
-      background: #15120e; border: 1px solid var(--border); clip-path: var(--bevel);
-      padding: 9px 11px; font-size: 9.5px; color: var(--muted); line-height: 1.45; white-space: pre-line;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: var(--r-md);
+      padding: 10px 12px; font-size: 10.5px; color: var(--muted); line-height: 1.5; white-space: pre-line;
     }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(6, 5, 4, 0.82); display: none;
-      align-items: flex-end; justify-content: center; padding: 8px; padding-bottom: max(10px, env(safe-area-inset-bottom)); z-index: 50;
+      position: fixed; inset: 0; background: rgba(6, 7, 10, 0.72); backdrop-filter: blur(4px);
+      display: none; align-items: flex-end; justify-content: center;
+      padding: 10px; padding-bottom: max(12px, env(safe-area-inset-bottom)); z-index: 50;
       opacity: 0; transition: opacity 0.2s ease;
     }
     .modal-backdrop.open { display: flex; opacity: 1; }
     .modal {
-      width: 100%; max-width: 560px; max-height: 82dvh; background: #221d17;
-      border: 1px solid var(--accent); clip-path: var(--bevel);
+      width: 100%; max-width: 560px; max-height: 78dvh;
+      background: #1a1d24; border: 1px solid var(--border); border-radius: var(--r-lg);
       display: flex; flex-direction: column; overflow: hidden;
       transform: translateY(18px); transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .modal-backdrop.open .modal { transform: translateY(0); }
     .modal-head {
-      padding: 10px 12px; background: #181410; border-bottom: 1px solid var(--border);
+      padding: 11px 14px; background: rgba(255,255,255,0.03); border-bottom: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .modal-title { font-size: 12px; font-weight: 700; color: var(--warn); }
+    .modal-title { font-size: 12.5px; font-weight: 700; color: var(--warn); }
     .modal-close {
-      background: #2c251d; border: 1px solid var(--border); color: var(--muted);
-      border-radius: 3px; padding: 5px 10px; min-height: 32px; font-family: inherit; font-size: 10px; font-weight: 700; cursor: pointer;
+      background: rgba(255,255,255,0.07); border: 1px solid var(--border); border-radius: var(--r-sm);
+      color: var(--text); padding: 5px 10px; min-height: 32px; font-family: inherit; font-size: 10.5px; font-weight: 600; cursor: pointer;
     }
     .modal-body { padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; }
-    .modal-desc { font-size: 10.5px; color: var(--muted); line-height: 1.45; white-space: pre-line; }
-    .cutaway-canvas {
-      width: 100%; height: 158px; border: 1px solid var(--border); background: #14110e;
-      image-rendering: pixelated; display: block;
-    }
+    .modal-desc { font-size: 11px; color: var(--muted); line-height: 1.45; white-space: pre-line; }
     .choice-btn {
-      width: 100%; text-align: left; background: #2c251d; border: 1px solid var(--border); color: var(--text);
-      clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
-      padding: 10px 11px; min-height: 44px; font-family: inherit; font-size: 11px; cursor: pointer;
+      width: 100%; text-align: left; background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      border-radius: var(--r-md); color: var(--text); padding: 10px 12px; min-height: 44px;
+      font-family: inherit; font-size: 11.5px; cursor: pointer;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      transition: transform 0.12s ease, background 0.16s ease;
     }
-    .choice-btn:active { transform: scale(0.98); background: #3b3227; }
-    .choice-btn:disabled { opacity: 0.45; pointer-events: none; }
-    .choice-meta { font-size: 9.5px; color: var(--warn); white-space: nowrap; }
+    .choice-btn:active { background: rgba(224, 179, 90, 0.16); }
+    .choice-btn:disabled { opacity: 0.42; pointer-events: none; }
+    .choice-meta { font-size: 10px; font-weight: 700; color: var(--warn); white-space: nowrap; }
 
     .toast {
       position: fixed; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%) translateY(-140%);
-      background: #221d17; border: 1px solid var(--accent); color: var(--warn); padding: 7px 13px;
-      clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
-      font-size: 10px; font-weight: 700; z-index: 80; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); max-width: 92vw;
+      background: #1c1f27; border: 1px solid rgba(224, 179, 90, 0.55); border-radius: 999px;
+      color: var(--warn); padding: 7px 14px; font-size: 10.5px; font-weight: 700; z-index: 80;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); max-width: 92vw;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
@@ -275,8 +253,8 @@
         <div class="tank-badge" aria-hidden="true">
           <svg viewBox="0 0 36 18">
             <rect x="4" y="11" width="26" height="5" rx="2" fill="#8e7850" />
-            <rect x="9" y="6" width="14" height="6" rx="1" fill="#c6b082" />
-            <rect x="22" y="8" width="11" height="2" fill="#e8d8b0" />
+            <rect x="9" y="6" width="14" height="6" rx="1.5" fill="#e0b35a" />
+            <rect x="22" y="8" width="11" height="2" rx="1" fill="#f3ede0" />
           </svg>
         </div>
         <div>
@@ -298,7 +276,7 @@
 
     <div class="viewport">
       <div id="canvasZone" class="canvas-zone">
-        <div id="tapHint" class="tap-hint">Tap : Jumbo (coupe) · Équipage · Radio · Caisse</div>
+        <div id="tapHint" class="tap-hint">Tap : Jumbo (zoom coupe) · Équipage · Radio · Caisse</div>
         <div id="mapFilterBar" class="map-overlay-bar"></div>
         <canvas id="sceneCanvas"></canvas>
       </div>
@@ -336,7 +314,7 @@
 
   <script>
   (() => {
-    const STORAGE_KEY = "blinde_hangar_v80";
+    const STORAGE_KEY = "blinde_hangar_v81";
     const CFG = {
       W: 112, H: 86,
       MISSION_TIME_SCALE: 1.0,
@@ -489,9 +467,7 @@
     const pick = arr => arr[alea(arr.length)];
     const clamp = (v, a = 0, b = 100) => Math.max(a, Math.min(b, Math.round(v)));
 
-    function haptic(ms = 14) {
-      try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
-    }
+    function haptic(ms = 14) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {} }
 
     let audioCtx = null, sfxEnabled = false;
     function playSfx(type) {
@@ -526,7 +502,7 @@
         incidentsQueue: [], flags: [], historyByMission: {},
         sectorWins: { reco: 0, combat: 0, logistique: 0, meteo: 0, recrutement: 0 },
         gameOver: false,
-        log: ["Jumbo prêt (v8.0 — coupe 2D, fiches équipage, props).", "Radio en veille."],
+        log: ["Jumbo prêt (v8.1 — zoom coupe 2D in-hangar, HUD moderne).", "Radio en veille."],
         radioMsg: "", hasUnreadRadio: false,
         crew: [
           { id: "chef", poste: "Chef", nom: "Chef", vivant: true, mor: 88, fat: 12, xp: 0 },
@@ -566,13 +542,18 @@
     let mapPage = 0;
     let mapSlideOffset = 0;
     let forcePreviewTank = false;
+
+    // État de zoom caméra in-hangar (0 = normal, 1 = coupe 2D)
+    let cutawayTarget = 0;
+    let cutawayZoom = 0;
+    let cutawayHits = [];
+
     let toastTimer = null, animFrameId = null, lastAnimTs = 0;
     let recoilTimer = 0, shakeTimer = 0, weldTimer = 0;
     let mapNodesHitbox = [];
     let hangarHits = [];
     const topoCache = new Map();
 
-    // Zones de patrouille espacées pour éviter chevauchement avec chenilles et table
     const CREW_WAYPOINTS = [
       [13, 63], [22, 64], [48, 63], [59, 64], [75, 63], [96, 63], [105, 64]
     ];
@@ -609,6 +590,13 @@
     const removeFlag = (st, f) => { st.flags = (st.flags || []).filter(x => x !== f); };
     const ajouterLog = (st, txt) => { st.log.unshift(txt); if (st.log.length > 8) st.log.pop(); };
     const missionEnPause = st => !!(st.mission && (st.mission.paused || st.incidentsQueue.length > 0));
+
+    function toggleCutaway(forceState) {
+      if (state.mission && !forcePreviewTank) return;
+      cutawayTarget = typeof forceState === "boolean" ? (forceState ? 1 : 0) : (cutawayTarget ? 0 : 1);
+      playSfx("radio"); haptic(14);
+      renderDock(state);
+    }
 
     function getSectorStatus(st, pack) {
       const base = SECTOR_META[pack] || SECTOR_META.reco;
@@ -788,8 +776,67 @@
       });
     }
 
+    function drawCutawayOverlay(ctx, pw, ph, st, z) {
+      cutawayHits = [];
+      const pad = 12;
+      const top = 34;
+      const boxW = pw - pad * 2;
+      const boxH = Math.max(160, ph - 196);
+
+      ctx.save();
+      ctx.globalAlpha = z;
+
+      // Cadre écorché 2D intégré au hangar
+      ctx.fillStyle = "rgba(14, 16, 22, 0.92)";
+      ctx.strokeStyle = "rgba(224, 179, 90, 0.72)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(pad, top, boxW, boxH, 14);
+      ctx.fill(); ctx.stroke();
+
+      const col = v => v >= 65 ? "#5fd38d" : v >= 35 ? "#f2c45a" : "#eb645b";
+      const drawZone = (x, y, w, h, title, val, tag, action, payload) => {
+        ctx.fillStyle = "rgba(255,255,255,0.05)";
+        ctx.strokeStyle = col(val);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = "#f3ede0";
+        ctx.font = "700 10px -apple-system, sans-serif";
+        ctx.fillText(title, x + 8, y + 15);
+        ctx.fillStyle = col(val);
+        ctx.font = "700 9.5px ui-monospace, monospace";
+        ctx.fillText(tag, x + 8, y + h - 8);
+        cutawayHits.push({ x, y, w, h, action, payload });
+      };
+
+      // 1. Culasse 75mm + Tourelle
+      const turY = top + 14, turH = Math.round(boxH * 0.28);
+      drawZone(pad + 14, turY, boxW * 0.56, turH, "TOURELLE & CULASSE 75MM", st.bld, `BLD ${st.bld}% · TAP RÉPARER`, "rep_bld", null);
+      drawZone(pad + 14 + boxW * 0.58, turY, boxW * 0.36, turH, "RÂTELIER MUN", st.mun, `MUN ${st.mun}%`, "supply", null);
+
+      // 2. Postes d'équipage (5 postes cliquables)
+      const crewY = turY + turH + 10, crewH = Math.round(boxH * 0.26);
+      const cw = (boxW - 28 - 20) / 5;
+      st.crew.forEach((m, idx) => {
+        const cx = pad + 14 + idx * (cw + 5);
+        const val = m.vivant ? (100 - m.fat) : 0;
+        drawZone(cx, crewY, cw, crewH, m.poste.slice(0, 5), val, m.vivant ? `F${m.fat}%` : "HS", "crew", idx);
+      });
+
+      // 3. Moteur Continental + Chenilles
+      const botY = crewY + crewH + 10, botH = Math.max(36, boxH - (botY - top) - 14);
+      drawZone(pad + 14, botY, boxW * 0.44, botH, "MOTEUR CONTINENTAL", st.mot, `MOT ${st.mot}% · TAP RÉPARER`, "rep_mot", null);
+      drawZone(pad + 14 + boxW * 0.46, botY, boxW * 0.50, botH, "TRAIN DE ROULEMENT", st.chn, `CHN ${st.chn}% · TAP RÉPARER`, "rep_chn", null);
+
+      ctx.restore();
+    }
+
     function drawHangarCanvas(ctx, pw, ph, st, now) {
       hangarHits = [];
+      cutawayZoom += (cutawayTarget - cutawayZoom) * 0.18;
+      if (Math.abs(cutawayZoom - cutawayTarget) < 0.005) cutawayZoom = cutawayTarget;
+
       const { saison, mom } = getEnvContext(now);
       const enMission = !!st.mission && !forcePreviewTank;
       const radioOk = estVivant(st, "radio");
@@ -802,11 +849,15 @@
       const murOmbre = ["#191d28", "#212633", "#1a1526", "#0c0f19"][mom];
       ctx.fillStyle = mur; ctx.fillRect(0, 0, pw, ph);
 
-      // Cadrage équilibré : laisse de la place au HUD en bas sans sol vide géant
-      const s = Math.min(pw / CFG.W, (ph * 0.76) / CFG.H);
+      // Zoom caméra fluide vers le Jumbo
+      const zoomScale = 1 + cutawayZoom * 0.55;
+      const baseS = Math.min(pw / CFG.W, (ph * 0.76) / CFG.H);
+      const s = baseS * zoomScale;
       const shakeX = shakeTimer > 0 ? (Math.sin(now * 0.9) * 2.2) : 0;
-      const offsetX = (pw - CFG.W * s) / 2 + shakeX;
-      const offsetY = Math.max(4, (ph * 0.72 - CFG.H * s) / 2);
+      const centerTargetX = pw / 2 - (42 * baseS) * cutawayZoom;
+      const centerTargetY = Math.max(4, (ph * 0.72 - CFG.H * baseS) / 2) - (20 * baseS) * cutawayZoom;
+      const offsetX = (pw - CFG.W * s) / 2 * (1 - cutawayZoom) + centerTargetX * cutawayZoom + shakeX;
+      const offsetY = (Math.max(4, (ph * 0.72 - CFG.H * s) / 2)) * (1 - cutawayZoom) + centerTargetY * cutawayZoom;
 
       const r = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(Math.floor(offsetX + x * s), Math.floor(offsetY + y * s), Math.ceil(w * s), Math.ceil(h * s)); };
       const rond = (x, y, R, col) => { for (let d = -R; d <= R; d++) { const l = Math.round(Math.sqrt(R * R - d * d)); r(x - l, y + d, 2 * l + 1, 1, col); } };
@@ -814,13 +865,11 @@
         hangarHits.push({ x: offsetX + x * s, y: offsetY + y * s, w: w * s, h: h * s, action, payload });
       };
 
-      // Charpente & palan
       for (let x = 4; x < CFG.W; x += 22) { r(x, -20, 3, 98, murOmbre); r(x + 3, -20, 1, 98, murClair); }
       r(-30, 4, CFG.W + 60, 3, "#14161e");
       r(-30, 18, CFG.W + 60, 2, murClair);
       r(54, 4, 2, 16, "#14161e"); r(51, 19, 8, 3, lampe ? "#ffe28a" : "#444c5e");
 
-      // Ouverture extérieure (cliquable : météo & secteur)
       r(14, 22, 62, 48, "#14161e");
       r(16, 24, 58, 14, ["#8c6b86", "#4d7aa8", "#473c73", "#0d1229"][mom]);
       r(16, 38, 58, 10, ["#c48b9f", "#739ec4", "#6e5c94", "#182242"][mom]);
@@ -831,9 +880,7 @@
 
       const tick = Math.floor(now / 150);
       if (neige) for (let i = 0; i < 30; i++) r(17 + ((i * 9 + tick) % 55), 25 + ((i * 7 + tick * 2) % 42), 1, 1, "#ffffff");
-      if (pluie) {
-        for (let i = 0; i < 30; i++) r(17 + ((i * 7 + tick * 2) % 55), 25 + ((i * 11 + tick * 4) % 42), 1, 2, "#b8d7f5");
-      }
+      if (pluie) for (let i = 0; i < 30; i++) r(17 + ((i * 7 + tick * 2) % 55), 25 + ((i * 11 + tick * 4) % 42), 1, 2, "#b8d7f5");
 
       if (lampe) {
         ctx.fillStyle = "rgba(255, 232, 145, 0.08)";
@@ -850,13 +897,11 @@
         r(px, py, 1, 1, "rgba(255, 244, 204, 0.35)");
       });
 
-      // Sol d'atelier compact + marquage
       r(-30, 70, CFG.W + 60, 26, "#343742");
       r(-30, 70, CFG.W + 60, 2, "#677084");
       for (let x = 0; x < CFG.W; x += 18) r(x, 70, 1, 22, "#252831");
       if (hasFlag(st, "fuite_huile") || st.mot < 70) r(34, 72, 14, 2, "rgba(16, 14, 12, 0.72)");
 
-      // Caisse à outils gauche (cliquable : Atelier)
       r(3, 61, 7, 9, "#4f5e3b"); r(3, 59, 7, 2, "#87a35e"); r(5, 64, 3, 1, "#d4a64a");
       addHit(1, 56, 12, 16, "workshop", null);
 
@@ -873,7 +918,6 @@
             const mudLevel = (100 - st.chn) / 100 + (pluie || neige ? 0.35 : 0) + (hasFlag(st, "chenille_tendue") ? 0.25 : 0);
 
             r(20, 70, 43, 2, "#12141a");
-
             const jumbo = (dx, dy, uni) => {
               const t = (a, b, w, h, col) => r(tx + a + dx, ty + b + dy + susp, w, h, uni || col);
               const { base, clair, fonce, plaque, star, mud } = camo;
@@ -899,7 +943,6 @@
             };
             [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(d => jumbo(d[0], d[1], "#16131c"));
             jumbo(0, 0);
-
             addHit(tx, ty + 12, 46, 25, "cutaway", null);
 
             if (recoilTimer > 0) { rond(tx + 46, ty + 21 + elev, 3.5, "#ffe48f"); recoilTimer--; }
@@ -939,7 +982,6 @@
 
       drawables.sort((a, b) => a.y - b.y).forEach(d => d.draw());
 
-      // Table radio droite (cliquable)
       r(84, 66, 24, 2, "#734f32"); r(86, 68, 2, 4, "#4d3420"); r(104, 68, 2, 4, "#4d3420");
       r(89, 59, 11, 7, "#2a2e38");
       const ledOn = radioOk && Math.sin(now / 320) > 0;
@@ -951,6 +993,10 @@
       if (radioOk && (hasQueue || (st.hasUnreadRadio && !!st.radioMsg))) {
         rond(101, 46, 2, "#ffffff"); r(81, 36, 27, 8, "#ffffff"); r(82, 37, 25, 6, hasQueue ? "#ffe3d6" : "#e8f2ff");
         r(84, 39, 19, 1, "#2c3e55"); r(84, 41, 13, 1, "#2c3e55");
+      }
+
+      if (cutawayZoom > 0.02 && !enMission) {
+        drawCutawayOverlay(ctx, pw, ph, st, cutawayZoom);
       }
       if (shakeTimer > 0) shakeTimer--;
     }
@@ -1034,7 +1080,7 @@
       const wins = (st.sectorWins && st.sectorWins[secPack]) || 0;
       const theme = MAP_THEMES[mapPage % MAP_THEMES.length];
 
-      const topPad = 56, usableH = Math.max(180, ph - topPad - 178), rows = Math.max(2, Math.ceil(slice.length / 2));
+      const topPad = 56, usableH = Math.max(180, ph - topPad - 184), rows = Math.max(2, Math.ceil(slice.length / 2));
       const pts = slice.map((m, idx) => {
         const col = idx % 2, row = Math.floor(idx / 2);
         const jitterX = ((idx * 19 + mapPage * 11) % 14) - 7;
@@ -1079,62 +1125,8 @@
       }
 
       ctx.fillStyle = "#2b2013"; ctx.font = "700 10px Menlo, monospace";
-      ctx.fillText(`P.${mapPage + 1}/${totalPages} · ${theme.name} · ${secInfo.status} (${Math.min(3, wins)}/3)`, 12, ph - 160);
+      ctx.fillText(`P.${mapPage + 1}/${totalPages} · ${theme.name} · ${secInfo.status} (${Math.min(3, wins)}/3)`, 12, ph - 166);
       ctx.restore();
-    }
-
-    function drawCutawayCanvas(canvas, st) {
-      const ctx = canvas.getContext("2d");
-      const w = canvas.width, h = canvas.height;
-      ctx.imageSmoothingEnabled = false; ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "#15120e"; ctx.fillRect(0, 0, w, h);
-
-      // Grille atelier
-      ctx.strokeStyle = "rgba(212, 166, 74, 0.14)";
-      for (let x = 0; x < w; x += 16) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-      for (let y = 0; y < h; y += 16) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-
-      const colFor = v => v >= 65 ? "#68d37c" : v >= 35 ? "#f2c45a" : "#e86258";
-      // Coupe 75mm + tourelle
-      ctx.fillStyle = "#2c2822"; ctx.fillRect(26, 22, 150, 34);
-      ctx.strokeStyle = colFor(st.bld); ctx.lineWidth = 2; ctx.strokeRect(26, 22, 150, 34);
-      ctx.fillStyle = "#8d9ba6"; ctx.fillRect(176, 33, 62, 10);
-      ctx.fillStyle = "#efe5cf"; ctx.font = "700 9px Menlo, monospace";
-      ctx.fillText(`TOURELLE / 75MM · BLD ${st.bld}%`, 34, 37);
-      ctx.fillText(`RÂTELIER MUN : ${st.mun}%`, 34, 50);
-
-      // Caisse : équipage + moteur
-      ctx.fillStyle = "#25211c"; ctx.fillRect(14, 62, 232, 54);
-      ctx.strokeStyle = colFor(st.mot); ctx.strokeRect(14, 62, 232, 54);
-      ctx.fillStyle = "#3a332a"; ctx.fillRect(22, 70, 128, 38);
-      ctx.fillStyle = "#efe5cf"; ctx.fillText("POSTE COMBAT (5)", 28, 84);
-      ctx.fillStyle = "#b5a486"; ctx.font = "700 8px Menlo, monospace";
-      ctx.fillText(`VIVANTS : ${vivants(st).length}/5`, 28, 99);
-
-      ctx.fillStyle = "#2c241d"; ctx.fillRect(156, 70, 82, 38);
-      ctx.strokeStyle = colFor(st.mot); ctx.strokeRect(156, 70, 82, 38);
-      ctx.fillStyle = "#efe5cf"; ctx.font = "700 8.5px Menlo, monospace";
-      ctx.fillText(`MOT ${st.mot}%`, 162, 85);
-      ctx.fillStyle = "#b5a486"; ctx.fillText(`CAR ${st.car}%`, 162, 99);
-
-      // Chenilles
-      ctx.fillStyle = "#110f0d"; ctx.fillRect(18, 122, 224, 22);
-      ctx.strokeStyle = colFor(st.chn); ctx.strokeRect(18, 122, 224, 22);
-      ctx.fillStyle = "#efe5cf"; ctx.font = "700 9px Menlo, monospace";
-      ctx.fillText(`TRAIN DE ROULEMENT / CHN ${st.chn}%`, 26, 136);
-    }
-
-    function openCutawayModal() {
-      openModal("Coupe 2D — M4A3E2 Jumbo", "Diagnostic des compartiments. Réparation rapide directe en PCS :", [
-        { label: "Blindage +25% (Tourelle/Caisse)", meta: "9 PCS", disabled: state.pcs < 9, onClick: () => { state.bld = clamp(state.bld + 25); state.pcs -= 9; weldTimer = 18; finishAction("Blindage réparé"); } },
-        { label: "Moteur +25% (Continental)", meta: "9 PCS", disabled: state.pcs < 9, onClick: () => { state.mot = clamp(state.mot + 25); state.pcs -= 9; weldTimer = 18; finishAction("Moteur révisé"); } },
-        { label: "Chenilles +30%", meta: "7 PCS", disabled: state.pcs < 7, onClick: () => { state.chn = clamp(state.chn + 30); state.pcs -= 7; weldTimer = 18; finishAction("Chenilles remplacées"); } }
-      ]);
-      const body = document.getElementById("modalBody");
-      const cv = document.createElement("canvas");
-      cv.className = "cutaway-canvas"; cv.width = 260; cv.height = 158;
-      body.insertBefore(cv, body.firstChild);
-      drawCutawayCanvas(cv, state);
     }
 
     function openCrewModal(idx) {
@@ -1201,6 +1193,7 @@
 
     function setView(v) {
       currentView = v;
+      if (v !== "hangar") cutawayTarget = 0;
       const cz = document.getElementById("canvasZone");
       cz.classList.add("view-enter");
       setTimeout(() => cz.classList.remove("view-enter"), 240);
@@ -1218,8 +1211,8 @@
 
     function renderGaugeCell(lbl, val, inv) {
       const v = clamp(val);
-      const col = inv ? (v <= 35 ? "#68d37c" : v <= 65 ? "#f2c45a" : "#e86258")
-        : (v >= 60 ? "#68d37c" : v >= 30 ? "#f2c45a" : "#e86258");
+      const col = inv ? (v <= 35 ? "#5fd38d" : v <= 65 ? "#f2c45a" : "#eb645b")
+        : (v >= 60 ? "#5fd38d" : v >= 30 ? "#f2c45a" : "#eb645b");
       return `<div class="gauge-cell"><div class="gauge-head"><span class="gauge-lbl">${lbl}</span><span class="gauge-val">${v}%</span></div><div class="gauge-track"><span class="gauge-fill" style="width:${v}%;background:${col};"></span></div></div>`;
     }
 
@@ -1233,6 +1226,7 @@
       statusEl.textContent = st.gameOver ? "GAME OVER — RESET"
         : enPause ? `PAUSE (${st.incidentsQueue.length})`
         : st.mission ? `MISSION (${remMin}m)`
+        : cutawayTarget ? "COUPE 2D — JUMBO"
         : forcePreviewTank ? "TEST JUMBO" : "M4A3E2 JUMBO";
 
       document.getElementById("rankSub").textContent = `${getRank(st)} · ${st.missionsOk} missions`;
@@ -1282,11 +1276,15 @@
         btns.push({ label: "Repos (-25 FAT)", cls: "primary", disabled: st.rat < 4, onClick: restCrew });
         btns.push({ label: "Renfort (12R/6P)", cls: "", disabled: morts(st).length === 0 || st.rat < 12 || st.pcs < 6, onClick: recruitUrgent });
         btns.push({ label: "Hangar", cls: "", onClick: () => setView("hangar") });
+      } else if (cutawayTarget) {
+        btns.push({ label: "Dézoom", cls: "primary", onClick: () => toggleCutaway(false) });
+        btns.push({ label: "Atelier", cls: "", disabled: !!st.mission, onClick: openWorkshopModal });
+        btns.push({ label: "Ravitaillement", cls: "", disabled: !!st.mission, onClick: openSupplyModal });
       } else {
         btns.push({ label: "Carte (50)", cls: "primary", disabled: !!st.mission, onClick: () => setView("map") });
         btns.push({ label: "Atelier", cls: "", disabled: !!st.mission, onClick: openWorkshopModal });
         btns.push({ label: "Ravitaillement", cls: "", disabled: !!st.mission, onClick: openSupplyModal });
-        btns.push({ label: "Coupe 2D", cls: "", onClick: openCutawayModal });
+        btns.push({ label: "Coupe 2D", cls: "", disabled: !!st.mission, onClick: () => toggleCutaway(true) });
         btns.push({ label: st.lastDebrief ? "Débrief" : (forcePreviewTank ? "Stop test" : "Test tir"), cls: "", onClick: st.lastDebrief ? openDebriefModal : () => { forcePreviewTank = !forcePreviewTank; if (forcePreviewTank) { recoilTimer = 6; playSfx("cannon"); haptic(25); } } });
         btns.push({ label: "Reset", cls: "danger", onClick: resetCampaign });
       }
@@ -1328,7 +1326,7 @@
           onClick: () => {
             const now = Date.now();
             state.car = clamp(state.car - costCar); state.mun = clamp(state.mun - munCost);
-            forcePreviewTank = false; state.hasUnreadRadio = false; playSfx("cannon"); recoilTimer = 5; haptic(30);
+            forcePreviewTank = false; cutawayTarget = 0; state.hasUnreadRadio = false; playSfx("cannon"); recoilTimer = 5; haptic(30);
             state.mission = { ...m, doctrine: state.doctrine, debut: now, fin: now + mins * 60000, nextMsgTs: now + 4 * 60000, nextReqTs: now + Math.max(3, Math.round(mins * 0.35)) * 60000, msgIdx: 0, reqsDone: 0, duelDone: false, paused: false, pausedAt: null };
             state.radioMsg = estVivant(state, "radio") ? m.msgs[0] : "Silence radio.";
             ajouterLog(state, `Départ : ${m.nom} [${doc.id.toUpperCase()}] (${mins}m).`);
@@ -1377,8 +1375,7 @@
 
     function openWeatherModal() {
       const { saison, mom } = getEnvContext();
-      const sNames = ["Hiver", "Printemps", "Été", "Automne"];
-      const mNames = ["Aube", "Jour", "Crépuscule", "Nuit"];
+      const sNames = ["Hiver", "Printemps", "Été", "Automne"], mNames = ["Aube", "Jour", "Crépuscule", "Nuit"];
       const tempTxt = meteo.temp !== null ? `${meteo.temp}°C (code ${meteo.code})` : "Non géolocalisée";
       const secTxt = Object.entries(SECTOR_META).map(([k, v]) => `${v.name} : ${getSectorStatus(state, k).status}`).join(" · ");
       openModal("Météo & Secteurs", `Saison : ${sNames[saison]} · Moment : ${mNames[mom]}\nMétéo : ${tempTxt}\n\n${secTxt}`, [
@@ -1390,7 +1387,7 @@
     function recruitUrgent() { if (morts(state).length === 0 || state.rat < 12 || state.pcs < 6) return; state.rat -= 12; state.pcs -= 6; const nb = recruterMembres(state, 1); finishAction(`+${nb} recrue affectée`); }
     function openDebriefModal() { const d = state.lastDebrief; if (!d) return; openModal(`Débrief — ${d.nom}`, `Issue : ${d.issue.toUpperCase()}\nGains : +${d.pcsGain} PCS · +${d.ratGain} RAT · +${d.xpGain} XP\nUsure : -${d.dBld}% BLD · -${d.dMot}% MOT · -${d.dChn}% CHN\nÉquipage : ${d.lossTxt}`, [{ label: "OK", onClick: () => { state.lastDebrief = null; closeModal(); renderDock(state); } }]); }
     function finishAction(msg) { playSfx("radio"); ajouterLog(state, msg); sauverEtat(state); closeModal(); renderHud(state, Date.now()); renderDock(state); if (currentView === "barracks") renderBarracks(state); showToast(msg); }
-    function resetCampaign() { state = nouveauJeu(); forcePreviewTank = false; sauverEtat(state); closeModal(); setView("hangar"); renderHud(state, Date.now()); showToast("Nouvelle campagne"); }
+    function resetCampaign() { state = nouveauJeu(); forcePreviewTank = false; cutawayTarget = 0; sauverEtat(state); closeModal(); setView("hangar"); renderHud(state, Date.now()); showToast("Nouvelle campagne"); }
 
     function tickTime() {
       const now = Date.now();
@@ -1400,7 +1397,7 @@
 
     function animLoop(ts) {
       if (document.hidden) { animFrameId = null; return; }
-      if (ts - lastAnimTs >= 75) {
+      if (ts - lastAnimTs >= 65) {
         lastAnimTs = ts;
         const now = Date.now();
         updateCrewMovement(state, now);
@@ -1437,10 +1434,24 @@
         return;
       }
       if (state.incidentsQueue.length > 0) { openIncidentModal(); return; }
+
+      if (cutawayTarget > 0.5) {
+        const ch = cutawayHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h);
+        if (ch) {
+          if (ch.action === "crew") { openCrewModal(ch.payload); return; }
+          if (ch.action === "supply") { openSupplyModal(); return; }
+          if (ch.action === "rep_bld" && state.pcs >= 9) { state.bld = clamp(state.bld + 25); state.pcs -= 9; weldTimer = 14; finishAction("Blindage +25%"); return; }
+          if (ch.action === "rep_mot" && state.pcs >= 9) { state.mot = clamp(state.mot + 25); state.pcs -= 9; weldTimer = 14; finishAction("Moteur +25%"); return; }
+          if (ch.action === "rep_chn" && state.pcs >= 7) { state.chn = clamp(state.chn + 30); state.pcs -= 7; weldTimer = 14; finishAction("Chenilles +30%"); return; }
+        }
+        toggleCutaway(false);
+        return;
+      }
+
       const hit = hangarHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y && y <= h.y + h.h);
       if (!hit) return;
       haptic(12);
-      if (hit.action === "cutaway") openCutawayModal();
+      if (hit.action === "cutaway") toggleCutaway(true);
       else if (hit.action === "crew") openCrewModal(hit.payload);
       else if (hit.action === "radio") { state.hasUnreadRadio = false; openRadioModal(); }
       else if (hit.action === "workshop") openWorkshopModal();
