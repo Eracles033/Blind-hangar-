@@ -314,7 +314,7 @@
 
   <script>
   (() => {
-    const STORAGE_KEY = "blinde_hangar_v81";
+    const STORAGE_KEY = "blinde_hangar_v82";
     const CFG = {
       W: 112, H: 86,
       MISSION_TIME_SCALE: 1.0,
@@ -347,7 +347,7 @@
 
     const SEASON_CAMO = [
       { base: "#6f7e89", clair: "#b6c5d0", fonce: "#3b464f", plaque: "#8d9ba6", star: "#eef4fa", mud: "#584838" },
-      { base: "#587044", clair: "#85a268", fonce: "#2f4022", plaque: "#6e8755", star: "#e5ece0", mud: "#4c3b29" },
+      { base: "#5e7846", clair: "#8eb06b", fonce: "#2f4120", plaque: "#749058", star: "#eef4e8", mud: "#4c3b29" },
       { base: "#666b3d", clair: "#93995b", fonce: "#393d20", plaque: "#7a8049", star: "#e8e3d1", mud: "#5a4731" },
       { base: "#785537", clair: "#a87c53", fonce: "#442d19", plaque: "#8f6743", star: "#ece5da", mud: "#4a3522" }
     ];
@@ -502,7 +502,7 @@
         incidentsQueue: [], flags: [], historyByMission: {},
         sectorWins: { reco: 0, combat: 0, logistique: 0, meteo: 0, recrutement: 0 },
         gameOver: false,
-        log: ["Jumbo prêt (v8.1 — zoom coupe 2D in-hangar, HUD moderne).", "Radio en veille."],
+        log: ["Jumbo prêt (v8.2 — zoom centré + écorché profil 2D).", "Radio en veille."],
         radioMsg: "", hasUnreadRadio: false,
         crew: [
           { id: "chef", poste: "Chef", nom: "Chef", vivant: true, mor: 88, fat: 12, xp: 0 },
@@ -543,7 +543,6 @@
     let mapSlideOffset = 0;
     let forcePreviewTank = false;
 
-    // État de zoom caméra in-hangar (0 = normal, 1 = coupe 2D)
     let cutawayTarget = 0;
     let cutawayZoom = 0;
     let cutawayHits = [];
@@ -776,66 +775,11 @@
       });
     }
 
-    function drawCutawayOverlay(ctx, pw, ph, st, z) {
-      cutawayHits = [];
-      const pad = 12;
-      const top = 34;
-      const boxW = pw - pad * 2;
-      const boxH = Math.max(160, ph - 196);
-
-      ctx.save();
-      ctx.globalAlpha = z;
-
-      // Cadre écorché 2D intégré au hangar
-      ctx.fillStyle = "rgba(14, 16, 22, 0.92)";
-      ctx.strokeStyle = "rgba(224, 179, 90, 0.72)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(pad, top, boxW, boxH, 14);
-      ctx.fill(); ctx.stroke();
-
-      const col = v => v >= 65 ? "#5fd38d" : v >= 35 ? "#f2c45a" : "#eb645b";
-      const drawZone = (x, y, w, h, title, val, tag, action, payload) => {
-        ctx.fillStyle = "rgba(255,255,255,0.05)";
-        ctx.strokeStyle = col(val);
-        ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill(); ctx.stroke();
-
-        ctx.fillStyle = "#f3ede0";
-        ctx.font = "700 10px -apple-system, sans-serif";
-        ctx.fillText(title, x + 8, y + 15);
-        ctx.fillStyle = col(val);
-        ctx.font = "700 9.5px ui-monospace, monospace";
-        ctx.fillText(tag, x + 8, y + h - 8);
-        cutawayHits.push({ x, y, w, h, action, payload });
-      };
-
-      // 1. Culasse 75mm + Tourelle
-      const turY = top + 14, turH = Math.round(boxH * 0.28);
-      drawZone(pad + 14, turY, boxW * 0.56, turH, "TOURELLE & CULASSE 75MM", st.bld, `BLD ${st.bld}% · TAP RÉPARER`, "rep_bld", null);
-      drawZone(pad + 14 + boxW * 0.58, turY, boxW * 0.36, turH, "RÂTELIER MUN", st.mun, `MUN ${st.mun}%`, "supply", null);
-
-      // 2. Postes d'équipage (5 postes cliquables)
-      const crewY = turY + turH + 10, crewH = Math.round(boxH * 0.26);
-      const cw = (boxW - 28 - 20) / 5;
-      st.crew.forEach((m, idx) => {
-        const cx = pad + 14 + idx * (cw + 5);
-        const val = m.vivant ? (100 - m.fat) : 0;
-        drawZone(cx, crewY, cw, crewH, m.poste.slice(0, 5), val, m.vivant ? `F${m.fat}%` : "HS", "crew", idx);
-      });
-
-      // 3. Moteur Continental + Chenilles
-      const botY = crewY + crewH + 10, botH = Math.max(36, boxH - (botY - top) - 14);
-      drawZone(pad + 14, botY, boxW * 0.44, botH, "MOTEUR CONTINENTAL", st.mot, `MOT ${st.mot}% · TAP RÉPARER`, "rep_mot", null);
-      drawZone(pad + 14 + boxW * 0.46, botY, boxW * 0.50, botH, "TRAIN DE ROULEMENT", st.chn, `CHN ${st.chn}% · TAP RÉPARER`, "rep_chn", null);
-
-      ctx.restore();
-    }
-
     function drawHangarCanvas(ctx, pw, ph, st, now) {
       hangarHits = [];
-      cutawayZoom += (cutawayTarget - cutawayZoom) * 0.18;
-      if (Math.abs(cutawayZoom - cutawayTarget) < 0.005) cutawayZoom = cutawayTarget;
+      cutawayHits = [];
+      cutawayZoom += (cutawayTarget - cutawayZoom) * 0.16;
+      if (Math.abs(cutawayZoom - cutawayTarget) < 0.004) cutawayZoom = cutawayTarget;
 
       const { saison, mom } = getEnvContext(now);
       const enMission = !!st.mission && !forcePreviewTank;
@@ -849,33 +793,56 @@
       const murOmbre = ["#191d28", "#212633", "#1a1526", "#0c0f19"][mom];
       ctx.fillStyle = mur; ctx.fillRect(0, 0, pw, ph);
 
-      // Zoom caméra fluide vers le Jumbo
-      const zoomScale = 1 + cutawayZoom * 0.55;
-      const baseS = Math.min(pw / CFG.W, (ph * 0.76) / CFG.H);
-      const s = baseS * zoomScale;
-      const shakeX = shakeTimer > 0 ? (Math.sin(now * 0.9) * 2.2) : 0;
-      const centerTargetX = pw / 2 - (42 * baseS) * cutawayZoom;
-      const centerTargetY = Math.max(4, (ph * 0.72 - CFG.H * baseS) / 2) - (20 * baseS) * cutawayZoom;
-      const offsetX = (pw - CFG.W * s) / 2 * (1 - cutawayZoom) + centerTargetX * cutawayZoom + shakeX;
-      const offsetY = (Math.max(4, (ph * 0.72 - CFG.H * s) / 2)) * (1 - cutawayZoom) + centerTargetY * cutawayZoom;
+      // Centre exact du Jumbo dans l'espace hangar (au-dessus du dock/HUD)
+      const hudReserve = Math.min(205, ph * 0.31);
+      const usableH = Math.max(120, ph - hudReserve);
+      const baseS = Math.min(pw / CFG.W, usableH / CFG.H);
+      const zoomFactor = 1 + cutawayZoom * 1.15;
+      const s = baseS * zoomFactor;
 
-      const r = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(Math.floor(offsetX + x * s), Math.floor(offsetY + y * s), Math.ceil(w * s), Math.ceil(h * s)); };
-      const rond = (x, y, R, col) => { for (let d = -R; d <= R; d++) { const l = Math.round(Math.sqrt(R * R - d * d)); r(x - l, y + d, 2 * l + 1, 1, col); } };
-      const addHit = (x, y, w, h, action, payload) => {
-        hangarHits.push({ x: offsetX + x * s, y: offsetY + y * s, w: w * s, h: h * s, action, payload });
+      const tankCenterX = 43;
+      const tankCenterY = 56;
+      const shakeX = shakeTimer > 0 ? (Math.sin(now * 0.9) * 2.2) : 0;
+
+      const normalOffX = (pw - CFG.W * baseS) / 2;
+      const normalOffY = Math.max(4, (usableH - CFG.H * baseS) / 2);
+
+      const zoomedOffX = pw * 0.5 - tankCenterX * s;
+      const zoomedOffY = usableH * 0.48 - tankCenterY * s;
+
+      const offsetX = normalOffX * (1 - cutawayZoom) + zoomedOffX * cutawayZoom + shakeX;
+      const offsetY = normalOffY * (1 - cutawayZoom) + zoomedOffY * cutawayZoom;
+
+      const r = (x, y, w, h, col) => {
+        ctx.fillStyle = col;
+        ctx.fillRect(Math.floor(offsetX + x * s), Math.floor(offsetY + y * s), Math.ceil(w * s), Math.ceil(h * s));
+      };
+      const rond = (x, y, R, col) => {
+        for (let d = -R; d <= R; d++) {
+          const l = Math.round(Math.sqrt(R * R - d * d));
+          r(x - l, y + d, 2 * l + 1, 1, col);
+        }
+      };
+      const addHit = (x, y, w, h, action, payload, targetList = hangarHits) => {
+        targetList.push({ x: offsetX + x * s, y: offsetY + y * s, w: w * s, h: h * s, action, payload });
       };
 
-      for (let x = 4; x < CFG.W; x += 22) { r(x, -20, 3, 98, murOmbre); r(x + 3, -20, 1, 98, murClair); }
-      r(-30, 4, CFG.W + 60, 3, "#14161e");
-      r(-30, 18, CFG.W + 60, 2, murClair);
+      // Mur & poutres du hangar
+      for (let x = -20; x < CFG.W + 30; x += 22) { r(x, -30, 3, 140, murOmbre); r(x + 3, -30, 1, 140, murClair); }
+      r(-40, 4, CFG.W + 80, 3, "#14161e");
+      r(-40, 18, CFG.W + 80, 2, murClair);
       r(54, 4, 2, 16, "#14161e"); r(51, 19, 8, 3, lampe ? "#ffe28a" : "#444c5e");
 
+      // Fenêtre extérieure
       r(14, 22, 62, 48, "#14161e");
       r(16, 24, 58, 14, ["#8c6b86", "#4d7aa8", "#473c73", "#0d1229"][mom]);
       r(16, 38, 58, 10, ["#c48b9f", "#739ec4", "#6e5c94", "#182242"][mom]);
       r(16, 48, 58, 6, ["#e3b8a6", "#a8c6dc", "#9c7c8c", "#263252"][mom]);
       r(16, 54, 58, 14, saison === 0 && neige ? "#d6e2ef" : "#344a38");
-      for (let x = 17; x < 73; x += 4) { const hArbre = 2 + ((x * 7) % 5); r(x, 54 - hArbre, 4, hArbre, saison === 0 && neige ? "#4a5d66" : "#243527"); }
+      for (let x = 17; x < 73; x += 4) {
+        const hArbre = 2 + ((x * 7) % 5);
+        r(x, 54 - hArbre, 4, hArbre, saison === 0 && neige ? "#4a5d66" : "#243527");
+      }
       addHit(14, 22, 62, 26, "weather", null);
 
       const tick = Math.floor(now / 150);
@@ -897,11 +864,13 @@
         r(px, py, 1, 1, "rgba(255, 244, 204, 0.35)");
       });
 
-      r(-30, 70, CFG.W + 60, 26, "#343742");
-      r(-30, 70, CFG.W + 60, 2, "#677084");
-      for (let x = 0; x < CFG.W; x += 18) r(x, 70, 1, 22, "#252831");
+      // Sol béton
+      r(-40, 70, CFG.W + 80, 46, "#343742");
+      r(-40, 70, CFG.W + 80, 2, "#677084");
+      for (let x = -20; x < CFG.W + 30; x += 18) r(x, 70, 1, 46, "#252831");
       if (hasFlag(st, "fuite_huile") || st.mot < 70) r(34, 72, 14, 2, "rgba(16, 14, 12, 0.72)");
 
+      // Caisse atelier
       r(3, 61, 7, 9, "#4f5e3b"); r(3, 59, 7, 2, "#87a35e"); r(5, 64, 3, 1, "#d4a64a");
       addHit(1, 56, 12, 16, "workshop", null);
 
@@ -918,17 +887,29 @@
             const mudLevel = (100 - st.chn) / 100 + (pluie || neige ? 0.35 : 0) + (hasFlag(st, "chenille_tendue") ? 0.25 : 0);
 
             r(20, 70, 43, 2, "#12141a");
-            const jumbo = (dx, dy, uni) => {
+
+            const drawJumboExterior = (dx, dy, uni) => {
               const t = (a, b, w, h, col) => r(tx + a + dx, ty + b + dy + susp, w, h, uni || col);
               const { base, clair, fonce, plaque, star, mud } = camo;
-              t(12, 4, 1, 13, "#8a94a2"); t(11, 13, 7, 2, fonce); t(15, 15, 5, 2, clair);
-              t(10, 17, 14, 1, clair); t(8, 18, 18, 6, base);
-              t(16, 19, 1, 1, star); t(14, 20, 5, 1, star); t(15, 21, 3, 1, star); t(14, 22, 1, 1, star); t(18, 22, 1, 1, star);
+              // .50 cal & antenne
+              t(12, 4, 1, 13, "#8a94a2");
+              t(11, 13, 8, 2, fonce);
+              t(15, 15, 5, 2, clair);
+              // Tourelle moulée Jumbo (profil)
+              t(10, 17, 14, 1, clair);
+              t(8, 18, 18, 6, base);
+              t(16, 19, 1, 1, star); t(14, 20, 5, 1, star); t(15, 21, 3, 1, star);
               t(26, 19, 3, 5, fonce);
+              // Canon 75 mm
               t(29 + recoil, 20 + elev, 15, 1, clair);
               t(29 + recoil, 21 + elev, 15, 2, base);
               t(44 + recoil, 20 + elev, 1, 3, "#17141d");
-              t(2, 23, 6, 3, mud); t(5, 25, 28, 1, clair); t(2, 26, 34, 2, base); t(2, 28, 35, 1, plaque);
+              // Caisse & glacis épais
+              t(2, 23, 6, 3, mud);
+              t(5, 25, 28, 1, clair);
+              t(2, 26, 34, 2, base);
+              t(2, 28, 35, 1, plaque);
+              // Train de roulement & chenilles
               t(2, 30, 36, 4, "#17141d");
               [4, 10, 16, 22, 28, 34].forEach((bx, idx) => {
                 const shift = ((idx + treadShift) % 2) * 0.4;
@@ -941,9 +922,77 @@
               if (st.bld < CFG.VISUAL_DAMAGE_THRESHOLD) { t(12, 20, 2, 2, "#121016"); }
               if (st.bld < CFG.LOW_ARMOR_THRESHOLD) { t(22, 22, 2, 2, "#241614"); }
             };
-            [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(d => jumbo(d[0], d[1], "#16131c"));
-            jumbo(0, 0);
+
+            [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(d => drawJumboExterior(d[0], d[1], "#16131c"));
+            drawJumboExterior(0, 0);
             addHit(tx, ty + 12, 46, 25, "cutaway", null);
+
+            // Écorché 2D intégré dans la silhouette du char au zoom
+            if (cutawayZoom > 0.05) {
+              const z = cutawayZoom;
+              ctx.save();
+              ctx.globalAlpha = z;
+
+              // Cavité intérieure sombre
+              r(tx + 9, ty + 19, 16, 5, "#111318"); // chambre tourelle
+              r(tx + 3, ty + 26, 32, 3, "#111318"); // caisse
+              r(tx + 3, ty + 30, 34, 3, "#181b22"); // châssis/chenilles
+
+              // Culasse du 75 mm + tube interne
+              const breechCol = st.bld >= 60 ? "#5fd38d" : st.bld >= 30 ? "#f2c45a" : "#eb645b";
+              r(tx + 24 + recoil * 0.6, ty + 20 + elev, 7, 3, "#9aa4b2");
+              r(tx + 23 + recoil * 0.6, ty + 20 + elev, 2, 3, breechCol);
+
+              // Râtelier munitions (obus dorés)
+              const munBars = Math.max(1, Math.ceil(st.mun / 25));
+              for (let b = 0; b < 4; b++) {
+                r(tx + 17 + b * 1.4, ty + 26.2, 1, 2.2, b < munBars ? "#f2c45a" : "#3a3d46");
+              }
+
+              // Postes d'équipage à l'intérieur (5 silhouettes colorées selon fatigue)
+              const crewSpots = [
+                [14, 19.5, 0], // Chef
+                [20, 19.5, 1], // Tireur
+                [12, 26.2, 2], // Chargeur
+                [27, 26.2, 3], // Pilote
+                [23, 26.2, 4]  // Radio
+              ];
+              crewSpots.forEach(([sx, sy, cIdx]) => {
+                const m = st.crew[cIdx];
+                const col = !m.vivant ? "#eb645b" : m.fat > 60 ? "#f2c45a" : "#5fd38d";
+                r(tx + sx, ty + sy, 2.2, 2.2, col);
+                addHit(tx + sx - 1.5, ty + sy - 1.5, 5, 5, "crew", cIdx, cutawayHits);
+              });
+
+              // Moteur Continental (arrière de caisse)
+              const motCol = st.mot >= 60 ? "#5fd38d" : st.mot >= 30 ? "#f2c45a" : "#eb645b";
+              r(tx + 4, ty + 26, 7, 2.8, "#2b2f3a");
+              r(tx + 5, ty + 26.5, 5, 1.8, motCol);
+
+              // Train de roulement surligné
+              const chnCol = st.chn >= 60 ? "#5fd38d" : st.chn >= 30 ? "#f2c45a" : "#eb645b";
+              r(tx + 2, ty + 30, 35, 0.8, chnCol);
+
+              // Hitboxes compartiments en mode coupe
+              addHit(tx + 8, ty + 17, 24, 8, "rep_bld", null, cutawayHits);
+              addHit(tx + 16, ty + 25.5, 7, 3.5, "supply", null, cutawayHits);
+              addHit(tx + 3, ty + 25.5, 9, 3.5, "rep_mot", null, cutawayHits);
+              addHit(tx + 2, ty + 30, 36, 4.5, "rep_chn", null, cutawayHits);
+
+              // Légendes fines flottantes (sans masquer le char)
+              if (z > 0.55) {
+                ctx.font = `700 ${Math.max(9, Math.round(s * 2.1))}px -apple-system, sans-serif`;
+                ctx.textAlign = "center";
+                ctx.fillStyle = "#f3ede0";
+                const cx = offsetX + (tx + 22) * s;
+                const topY = offsetY + (ty + 11) * s;
+                ctx.fillText(`CULASSE 75MM · BLD ${st.bld}%`, cx, topY);
+                const botY = offsetY + (ty + 38.5) * s;
+                ctx.fillStyle = "#e0b35a";
+                ctx.fillText(`MOT ${st.mot}% · CHN ${st.chn}% · MUN ${st.mun}% · TAP RÉPARER`, cx, botY);
+              }
+              ctx.restore();
+            }
 
             if (recoilTimer > 0) { rond(tx + 46, ty + 21 + elev, 3.5, "#ffe48f"); recoilTimer--; }
             if (st.mot < CFG.VISUAL_DAMAGE_THRESHOLD || hasFlag(st, "fuite_huile")) {
@@ -982,6 +1031,7 @@
 
       drawables.sort((a, b) => a.y - b.y).forEach(d => d.draw());
 
+      // Table radio
       r(84, 66, 24, 2, "#734f32"); r(86, 68, 2, 4, "#4d3420"); r(104, 68, 2, 4, "#4d3420");
       r(89, 59, 11, 7, "#2a2e38");
       const ledOn = radioOk && Math.sin(now / 320) > 0;
@@ -995,9 +1045,6 @@
         r(84, 39, 19, 1, "#2c3e55"); r(84, 41, 13, 1, "#2c3e55");
       }
 
-      if (cutawayZoom > 0.02 && !enMission) {
-        drawCutawayOverlay(ctx, pw, ph, st, cutawayZoom);
-      }
       if (shakeTimer > 0) shakeTimer--;
     }
 
@@ -1384,7 +1431,7 @@
     }
 
     function restCrew() { if (state.rat < 4) return; state.rat -= 4; state.crew.forEach(m => { if (m.vivant) { m.fat = clamp(m.fat - 25); m.mor = clamp(m.mor + 12); } }); finishAction("Repos baraquement effectué"); }
-    function recruitUrgent() { if (morts(state).length === 0 || state.rat < 12 || state.pcs < 6) return; state.rat -= 12; state.pcs -= 6; const nb = recruterMembres(state, 1); finishAction(`+${nb} recrue affectée`); }
+    function recruitUrgent() { if (morts(state).length === 0 || state.rat < 12 || st.pcs < 6) return; state.rat -= 12; state.pcs -= 6; const nb = recruterMembres(state, 1); finishAction(`+${nb} recrue affectée`); }
     function openDebriefModal() { const d = state.lastDebrief; if (!d) return; openModal(`Débrief — ${d.nom}`, `Issue : ${d.issue.toUpperCase()}\nGains : +${d.pcsGain} PCS · +${d.ratGain} RAT · +${d.xpGain} XP\nUsure : -${d.dBld}% BLD · -${d.dMot}% MOT · -${d.dChn}% CHN\nÉquipage : ${d.lossTxt}`, [{ label: "OK", onClick: () => { state.lastDebrief = null; closeModal(); renderDock(state); } }]); }
     function finishAction(msg) { playSfx("radio"); ajouterLog(state, msg); sauverEtat(state); closeModal(); renderHud(state, Date.now()); renderDock(state); if (currentView === "barracks") renderBarracks(state); showToast(msg); }
     function resetCampaign() { state = nouveauJeu(); forcePreviewTank = false; cutawayTarget = 0; sauverEtat(state); closeModal(); setView("hangar"); renderHud(state, Date.now()); showToast("Nouvelle campagne"); }
