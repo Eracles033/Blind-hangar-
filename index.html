@@ -12,7 +12,7 @@
   <style>
     :root {
       --bg: #0c0d10;
-      --surface: rgba(24, 26, 32, 0.84);
+      --surface: rgba(24, 26, 32, 0.86);
       --surface-solid: #171920;
       --border: rgba(255, 241, 210, 0.14);
       --accent: #e0b35a;
@@ -94,20 +94,44 @@
 
     .tap-hint {
       position: absolute; left: 10px; top: 10px; z-index: 4; pointer-events: none;
-      background: rgba(16, 18, 24, 0.72); backdrop-filter: blur(8px);
+      background: rgba(16, 18, 24, 0.76); backdrop-filter: blur(8px);
       border: 1px solid var(--border); border-radius: 999px;
       padding: 4px 10px; font-size: 10px; color: var(--text);
     }
     .tap-hint.hidden { display: none; }
 
-    .map-overlay-bar {
-      position: absolute; left: 10px; right: 10px; top: 10px; display: none; gap: 5px; flex-wrap: wrap; z-index: 5;
+    .cutaway-callouts {
+      position: absolute; inset: 0; z-index: 5; pointer-events: none;
+      opacity: 0; transition: opacity 0.22s ease;
     }
+    .cutaway-callouts.visible { opacity: 1; }
+    .callout-pill {
+      position: absolute; pointer-events: auto;
+      appearance: none; border: 1px solid var(--border); border-radius: 999px;
+      background: rgba(18, 20, 27, 0.88); backdrop-filter: blur(8px);
+      color: var(--text); font-family: inherit; font-size: 10px; font-weight: 600;
+      padding: 4px 9px; display: inline-flex; align-items: center; gap: 5px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4); cursor: pointer; white-space: nowrap;
+    }
+    .callout-pill:active { transform: scale(0.96); }
+    .callout-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+    .callout-pill.top-left { left: 10px; top: 42px; }
+    .callout-pill.top-right { right: 10px; top: 42px; }
+    .callout-pill.bot-left { left: 10px; bottom: 204px; }
+    .callout-pill.bot-right { right: 10px; bottom: 204px; }
+
+    .map-overlay-bar {
+      position: absolute; left: 10px; right: 10px; top: 8px; display: none; gap: 6px;
+      overflow-x: auto; flex-wrap: nowrap; z-index: 5; scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .map-overlay-bar::-webkit-scrollbar { display: none; }
     .map-overlay-bar.visible { display: flex; }
     .chip-btn {
       appearance: none; border: 1px solid var(--border); border-radius: 999px;
-      background: rgba(20, 22, 28, 0.88); backdrop-filter: blur(8px); color: var(--text);
-      padding: 5px 10px; min-height: 30px; font-family: inherit; font-size: 10px; font-weight: 600; cursor: pointer;
+      background: rgba(20, 22, 28, 0.9); backdrop-filter: blur(8px); color: var(--text);
+      padding: 6px 12px; min-height: 32px; font-family: inherit; font-size: 11px; font-weight: 600;
+      cursor: pointer; flex-shrink: 0; white-space: nowrap;
     }
     .chip-btn.active { background: var(--accent); color: #161410; border-color: transparent; }
 
@@ -277,6 +301,7 @@
     <div class="viewport">
       <div id="canvasZone" class="canvas-zone">
         <div id="tapHint" class="tap-hint">Tap : Jumbo (zoom coupe) · Équipage · Radio · Caisse</div>
+        <div id="cutawayCallouts" class="cutaway-callouts"></div>
         <div id="mapFilterBar" class="map-overlay-bar"></div>
         <canvas id="sceneCanvas"></canvas>
       </div>
@@ -314,7 +339,7 @@
 
   <script>
   (() => {
-    const STORAGE_KEY = "blinde_hangar_v82";
+    const STORAGE_KEY = "blinde_hangar_v83";
     const CFG = {
       W: 112, H: 86,
       MISSION_TIME_SCALE: 1.0,
@@ -502,7 +527,7 @@
         incidentsQueue: [], flags: [], historyByMission: {},
         sectorWins: { reco: 0, combat: 0, logistique: 0, meteo: 0, recrutement: 0 },
         gameOver: false,
-        log: ["Jumbo prêt (v8.2 — zoom centré + écorché profil 2D).", "Radio en veille."],
+        log: ["Jumbo prêt (v8.3 — sautillement synchronisé, formes intérieures, carte agrandie).", "Radio en veille."],
         radioMsg: "", hasUnreadRadio: false,
         crew: [
           { id: "chef", poste: "Chef", nom: "Chef", vivant: true, mor: 88, fat: 12, xp: 0 },
@@ -590,10 +615,44 @@
     const ajouterLog = (st, txt) => { st.log.unshift(txt); if (st.log.length > 8) st.log.pop(); };
     const missionEnPause = st => !!(st.mission && (st.mission.paused || st.incidentsQueue.length > 0));
 
+    function statusColor(v) {
+      return v >= 60 ? "#5fd38d" : v >= 30 ? "#f2c45a" : "#eb645b";
+    }
+
+    function renderCutawayCallouts(st) {
+      const wrap = document.getElementById("cutawayCallouts");
+      const active = currentView === "hangar" && cutawayTarget > 0 && (!st.mission || forcePreviewTank);
+      wrap.classList.toggle("visible", active);
+      if (!active) { wrap.innerHTML = ""; return; }
+      wrap.innerHTML = `
+        <button type="button" class="callout-pill top-left" data-act="bld">
+          <span class="callout-dot" style="background:${statusColor(st.bld)}"></span>Tourelle · ${st.bld}%
+        </button>
+        <button type="button" class="callout-pill top-right" data-act="mun">
+          <span class="callout-dot" style="background:${statusColor(st.mun)}"></span>Munitions · ${st.mun}%
+        </button>
+        <button type="button" class="callout-pill bot-left" data-act="mot">
+          <span class="callout-dot" style="background:${statusColor(st.mot)}"></span>Moteur · ${st.mot}%
+        </button>
+        <button type="button" class="callout-pill bot-right" data-act="chn">
+          <span class="callout-dot" style="background:${statusColor(st.chn)}"></span>Train · ${st.chn}%
+        </button>
+      `;
+      wrap.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          const act = btn.dataset.act;
+          if (act === "mun") openSupplyModal();
+          else openWorkshopModal();
+        });
+      });
+    }
+
     function toggleCutaway(forceState) {
       if (state.mission && !forcePreviewTank) return;
       cutawayTarget = typeof forceState === "boolean" ? (forceState ? 1 : 0) : (cutawayTarget ? 0 : 1);
       playSfx("radio"); haptic(14);
+      renderCutawayCallouts(state);
       renderDock(state);
     }
 
@@ -793,11 +852,10 @@
       const murOmbre = ["#191d28", "#212633", "#1a1526", "#0c0f19"][mom];
       ctx.fillStyle = mur; ctx.fillRect(0, 0, pw, ph);
 
-      // Centre exact du Jumbo dans l'espace hangar (au-dessus du dock/HUD)
       const hudReserve = Math.min(205, ph * 0.31);
       const usableH = Math.max(120, ph - hudReserve);
       const baseS = Math.min(pw / CFG.W, usableH / CFG.H);
-      const zoomFactor = 1 + cutawayZoom * 1.15;
+      const zoomFactor = 1 + cutawayZoom * 1.12;
       const s = baseS * zoomFactor;
 
       const tankCenterX = 43;
@@ -808,7 +866,7 @@
       const normalOffY = Math.max(4, (usableH - CFG.H * baseS) / 2);
 
       const zoomedOffX = pw * 0.5 - tankCenterX * s;
-      const zoomedOffY = usableH * 0.48 - tankCenterY * s;
+      const zoomedOffY = usableH * 0.49 - tankCenterY * s;
 
       const offsetX = normalOffX * (1 - cutawayZoom) + zoomedOffX * cutawayZoom + shakeX;
       const offsetY = normalOffY * (1 - cutawayZoom) + zoomedOffY * cutawayZoom;
@@ -827,7 +885,7 @@
         targetList.push({ x: offsetX + x * s, y: offsetY + y * s, w: w * s, h: h * s, action, payload });
       };
 
-      // Mur & poutres du hangar
+      // Mur & poutres
       for (let x = -20; x < CFG.W + 30; x += 22) { r(x, -30, 3, 140, murOmbre); r(x + 3, -30, 1, 140, murClair); }
       r(-40, 4, CFG.W + 80, 3, "#14161e");
       r(-40, 18, CFG.W + 80, 2, murClair);
@@ -882,34 +940,31 @@
             const tx = 20, ty = 34, camo = SEASON_CAMO[saison] || SEASON_CAMO[3];
             const recoil = recoilTimer > 0 ? -2.6 : 0;
             const elev = forcePreviewTank ? Math.round(Math.sin(now / 650) * 1.1) : 0;
+            // Repère unique partagé : coque, tourelle, coupe interne et hitboxes suivent tankY
             const susp = Math.sin(now / 480) > 0.65 ? 0.5 : 0;
+            const tankY = ty + susp;
             const treadShift = forcePreviewTank ? Math.floor(now / 110) % 4 : 0;
             const mudLevel = (100 - st.chn) / 100 + (pluie || neige ? 0.35 : 0) + (hasFlag(st, "chenille_tendue") ? 0.25 : 0);
 
             r(20, 70, 43, 2, "#12141a");
 
             const drawJumboExterior = (dx, dy, uni) => {
-              const t = (a, b, w, h, col) => r(tx + a + dx, ty + b + dy + susp, w, h, uni || col);
+              const t = (a, b, w, h, col) => r(tx + a + dx, tankY + b + dy, w, h, uni || col);
               const { base, clair, fonce, plaque, star, mud } = camo;
-              // .50 cal & antenne
               t(12, 4, 1, 13, "#8a94a2");
               t(11, 13, 8, 2, fonce);
               t(15, 15, 5, 2, clair);
-              // Tourelle moulée Jumbo (profil)
               t(10, 17, 14, 1, clair);
               t(8, 18, 18, 6, base);
               t(16, 19, 1, 1, star); t(14, 20, 5, 1, star); t(15, 21, 3, 1, star);
               t(26, 19, 3, 5, fonce);
-              // Canon 75 mm
               t(29 + recoil, 20 + elev, 15, 1, clair);
               t(29 + recoil, 21 + elev, 15, 2, base);
               t(44 + recoil, 20 + elev, 1, 3, "#17141d");
-              // Caisse & glacis épais
               t(2, 23, 6, 3, mud);
               t(5, 25, 28, 1, clair);
               t(2, 26, 34, 2, base);
               t(2, 28, 35, 1, plaque);
-              // Train de roulement & chenilles
               t(2, 30, 36, 4, "#17141d");
               [4, 10, 16, 22, 28, 34].forEach((bx, idx) => {
                 const shift = ((idx + treadShift) % 2) * 0.4;
@@ -925,79 +980,76 @@
 
             [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(d => drawJumboExterior(d[0], d[1], "#16131c"));
             drawJumboExterior(0, 0);
-            addHit(tx, ty + 12, 46, 25, "cutaway", null);
+            addHit(tx, tankY + 12, 46, 25, "cutaway", null);
 
-            // Écorché 2D intégré dans la silhouette du char au zoom
+            // Écorché 2D synchronisé avec tankY (formes reconnaissables, sans texte canvas)
             if (cutawayZoom > 0.05) {
               const z = cutawayZoom;
               ctx.save();
               ctx.globalAlpha = z;
 
-              // Cavité intérieure sombre
-              r(tx + 9, ty + 19, 16, 5, "#111318"); // chambre tourelle
-              r(tx + 3, ty + 26, 32, 3, "#111318"); // caisse
-              r(tx + 3, ty + 30, 34, 3, "#181b22"); // châssis/chenilles
+              // Découpe intérieure fine (garde le contour profilé)
+              r(tx + 9, tankY + 19, 16, 4.5, "#11141c");
+              r(tx + 3.5, tankY + 26, 31.5, 2.5, "#11141c");
 
-              // Culasse du 75 mm + tube interne
-              const breechCol = st.bld >= 60 ? "#5fd38d" : st.bld >= 30 ? "#f2c45a" : "#eb645b";
-              r(tx + 24 + recoil * 0.6, ty + 20 + elev, 7, 3, "#9aa4b2");
-              r(tx + 23 + recoil * 0.6, ty + 20 + elev, 2, 3, breechCol);
+              // 1. Culasse du 75 mm (bloc + ressort arrière + axe)
+              const bCol = statusColor(st.bld);
+              r(tx + 24 + recoil * 0.6, tankY + 20 + elev, 6.5, 2.6, "#b8c2ce");
+              r(tx + 21.5 + recoil * 0.6, tankY + 20.6 + elev, 2.5, 1.4, "#677282");
+              r(tx + 26 + recoil * 0.6, tankY + 19.8 + elev, 1.5, 0.7, bCol);
 
-              // Râtelier munitions (obus dorés)
-              const munBars = Math.max(1, Math.ceil(st.mun / 25));
+              // 2. Râtelier munitions (obus : ogive + douille)
+              const shells = Math.max(1, Math.ceil(st.mun / 25));
               for (let b = 0; b < 4; b++) {
-                r(tx + 17 + b * 1.4, ty + 26.2, 1, 2.2, b < munBars ? "#f2c45a" : "#3a3d46");
+                const bx = tx + 17.5 + b * 1.6;
+                r(bx, tankY + 26.8, 1.0, 1.5, b < shells ? "#c99b42" : "#3a3f4a");
+                r(bx, tankY + 26.1, 1.0, 0.8, b < shells ? "#f5d782" : "#4b505c");
               }
 
-              // Postes d'équipage à l'intérieur (5 silhouettes colorées selon fatigue)
-              const crewSpots = [
-                [14, 19.5, 0], // Chef
-                [20, 19.5, 1], // Tireur
-                [12, 26.2, 2], // Chargeur
-                [27, 26.2, 3], // Pilote
-                [23, 26.2, 4]  // Radio
-              ];
-              crewSpots.forEach(([sx, sy, cIdx]) => {
-                const m = st.crew[cIdx];
+              // 3. Moteur Continental (ailettes + carter + fuite conditionnelle)
+              const mCol = statusColor(st.mot);
+              r(tx + 4.2, tankY + 26.1, 6.4, 2.3, "#495163");
+              r(tx + 5.0, tankY + 26.4, 1.2, 1.7, mCol);
+              r(tx + 6.8, tankY + 26.4, 1.2, 1.7, mCol);
+              r(tx + 8.6, tankY + 26.4, 1.2, 1.7, mCol);
+              if (st.mot < 70 || hasFlag(st, "fuite_huile")) r(tx + 6.5, tankY + 28.6, 2.2, 0.8, "#eb645b");
+
+              // 4. Silhouettes d'équipage (5 postes typés)
+              const drawCrewIcon = (cx, cy, idx) => {
+                const m = st.crew[idx];
                 const col = !m.vivant ? "#eb645b" : m.fat > 60 ? "#f2c45a" : "#5fd38d";
-                r(tx + sx, ty + sy, 2.2, 2.2, col);
-                addHit(tx + sx - 1.5, ty + sy - 1.5, 5, 5, "crew", cIdx, cutawayHits);
-              });
+                // tête + casque
+                r(tx + cx, tankY + cy, 1.6, 1.2, col);
+                r(tx + cx - 0.2, tankY + cy + 1.2, 2.0, 1.1, m.vivant ? "#7c8a99" : "#592b2b");
+                if (idx === 0) r(tx + cx + 1.6, tankY + cy + 0.3, 0.8, 0.5, "#eef4fa"); // jumelles chef
+                if (idx === 1) r(tx + cx + 1.6, tankY + cy + 0.8, 1.1, 0.6, "#9bd0ff"); // optique tireur
+                if (idx === 4) r(tx + cx - 0.6, tankY + cy + 0.2, 0.5, 1.4, "#ffe5a3"); // micro radio
+                addHit(tx + cx - 1.5, tankY + cy - 1.2, 4.6, 4.6, "crew", idx, cutawayHits);
+              };
+              drawCrewIcon(12.6, 19.6, 0); // Chef
+              drawCrewIcon(17.8, 19.6, 1); // Tireur
+              drawCrewIcon(12.2, 26.2, 2); // Chargeur
+              drawCrewIcon(28.5, 26.2, 3); // Pilote
+              drawCrewIcon(24.5, 26.2, 4); // Radio
 
-              // Moteur Continental (arrière de caisse)
-              const motCol = st.mot >= 60 ? "#5fd38d" : st.mot >= 30 ? "#f2c45a" : "#eb645b";
-              r(tx + 4, ty + 26, 7, 2.8, "#2b2f3a");
-              r(tx + 5, ty + 26.5, 5, 1.8, motCol);
+              // 5. Train de roulement surligné (barbotin + galets + poulie)
+              const cCol = statusColor(st.chn);
+              r(tx + 2.2, tankY + 30.2, 35.6, 0.7, cCol);
+              rond(tx + 3.8, tankY + 31.8, 1.4, cCol);
+              rond(tx + 36.2, tankY + 31.8, 1.3, cCol);
 
-              // Train de roulement surligné
-              const chnCol = st.chn >= 60 ? "#5fd38d" : st.chn >= 30 ? "#f2c45a" : "#eb645b";
-              r(tx + 2, ty + 30, 35, 0.8, chnCol);
+              addHit(tx + 8, tankY + 17, 24, 8, "rep_bld", null, cutawayHits);
+              addHit(tx + 16.5, tankY + 25.5, 7.2, 3.6, "supply", null, cutawayHits);
+              addHit(tx + 3.5, tankY + 25.5, 8.2, 3.6, "rep_mot", null, cutawayHits);
+              addHit(tx + 2, tankY + 30, 36, 4.6, "rep_chn", null, cutawayHits);
 
-              // Hitboxes compartiments en mode coupe
-              addHit(tx + 8, ty + 17, 24, 8, "rep_bld", null, cutawayHits);
-              addHit(tx + 16, ty + 25.5, 7, 3.5, "supply", null, cutawayHits);
-              addHit(tx + 3, ty + 25.5, 9, 3.5, "rep_mot", null, cutawayHits);
-              addHit(tx + 2, ty + 30, 36, 4.5, "rep_chn", null, cutawayHits);
-
-              // Légendes fines flottantes (sans masquer le char)
-              if (z > 0.55) {
-                ctx.font = `700 ${Math.max(9, Math.round(s * 2.1))}px -apple-system, sans-serif`;
-                ctx.textAlign = "center";
-                ctx.fillStyle = "#f3ede0";
-                const cx = offsetX + (tx + 22) * s;
-                const topY = offsetY + (ty + 11) * s;
-                ctx.fillText(`CULASSE 75MM · BLD ${st.bld}%`, cx, topY);
-                const botY = offsetY + (ty + 38.5) * s;
-                ctx.fillStyle = "#e0b35a";
-                ctx.fillText(`MOT ${st.mot}% · CHN ${st.chn}% · MUN ${st.mun}% · TAP RÉPARER`, cx, botY);
-              }
               ctx.restore();
             }
 
-            if (recoilTimer > 0) { rond(tx + 46, ty + 21 + elev, 3.5, "#ffe48f"); recoilTimer--; }
+            if (recoilTimer > 0) { rond(tx + 46, tankY + 21 + elev, 3.5, "#ffe48f"); recoilTimer--; }
             if (st.mot < CFG.VISUAL_DAMAGE_THRESHOLD || hasFlag(st, "fuite_huile")) {
               const puff = (now / 380) % 7;
-              rond(tx + 6 + Math.sin(now / 350) * 1.4, ty + 19 - puff * 1.6, 2.2, "#767985");
+              rond(tx + 6 + Math.sin(now / 350) * 1.4, tankY + 19 - puff * 1.6, 2.2, "#767985");
             }
             for (let i = sparks.length - 1; i >= 0; i--) {
               const sp = sparks[i];
@@ -1005,7 +1057,7 @@
               sp.x += sp.vx * 0.35; sp.y += sp.vy * 0.35; sp.vy += 0.14; sp.life--;
               if (sp.life <= 0) sparks.splice(i, 1);
             }
-            if (weldTimer > 0) { if (weldTimer % 3 === 0) spawnSparks(tx + 20 + alea(16), ty + 25 + alea(5), 4); weldTimer--; }
+            if (weldTimer > 0) { if (weldTimer % 3 === 0) spawnSparks(tx + 20 + alea(16), tankY + 25 + alea(5), 4); weldTimer--; }
           }
         });
 
@@ -1086,23 +1138,23 @@
       }
       g.globalAlpha = 1;
 
-      g.strokeStyle = "rgba(104, 72, 42, 0.26)"; g.lineWidth = 1;
+      g.strokeStyle = "rgba(104, 72, 42, 0.26)"; g.lineWidth = 1.2;
       for (let i = 0; i < 5; i++) {
         const cx = pw * (0.16 + rng(40 + i) * 0.68), cy = ph * (0.2 + rng(50 + i) * 0.5);
         for (let r = 16; r <= 56; r += 13) { g.beginPath(); g.ellipse(cx, cy, r * 1.35, r * 0.78, (pageIdx * 0.5 + i) % Math.PI, 0, Math.PI * 2); g.stroke(); }
       }
 
-      g.strokeStyle = theme.river; g.globalAlpha = 0.62; g.lineWidth = 6;
+      g.strokeStyle = theme.river; g.globalAlpha = 0.62; g.lineWidth = 8;
       g.beginPath();
       if (pageIdx % 2 === 0) { g.moveTo(pw * (0.2 + rng(70) * 0.5), 0); g.bezierCurveTo(pw * 0.7, ph * 0.35, pw * 0.2, ph * 0.62, pw * (0.3 + rng(71) * 0.5), ph); }
       else { g.moveTo(0, ph * (0.28 + rng(72) * 0.35)); g.bezierCurveTo(pw * 0.4, ph * 0.72, pw * 0.65, ph * 0.22, pw, ph * (0.35 + rng(73) * 0.4)); }
       g.stroke(); g.globalAlpha = 1;
 
-      g.strokeStyle = theme.road; g.lineWidth = 2.2;
+      g.strokeStyle = theme.road; g.lineWidth = 3;
       for (let i = 0; i < 3; i++) {
         g.beginPath(); g.moveTo(0, ph * (0.18 + i * 0.24 + rng(80 + i) * 0.08)); g.lineTo(pw * 0.5, ph * (0.34 + ((pageIdx + i) % 3) * 0.14)); g.lineTo(pw, ph * (0.22 + ((i + pageIdx * 2) % 4) * 0.16)); g.stroke();
       }
-      g.strokeStyle = theme.rail; g.lineWidth = 1.6; g.setLineDash([7, 5]);
+      g.strokeStyle = theme.rail; g.lineWidth = 2; g.setLineDash([8, 5]);
       g.beginPath(); g.moveTo(0, ph * (0.65 - (pageIdx % 3) * 0.12)); g.lineTo(pw, ph * (0.28 + (pageIdx % 2) * 0.34)); g.stroke();
       g.setLineDash([]);
 
@@ -1127,15 +1179,25 @@
       const wins = (st.sectorWins && st.sectorWins[secPack]) || 0;
       const theme = MAP_THEMES[mapPage % MAP_THEMES.length];
 
-      const topPad = 56, usableH = Math.max(180, ph - topPad - 184), rows = Math.max(2, Math.ceil(slice.length / 2));
+      const hudReserve = Math.min(220, ph * 0.33);
+      const topPad = 62;
+      const usableH = Math.max(220, ph - topPad - hudReserve);
+      const rows = Math.max(2, Math.ceil(slice.length / 2));
+
       const pts = slice.map((m, idx) => {
         const col = idx % 2, row = Math.floor(idx / 2);
-        const jitterX = ((idx * 19 + mapPage * 11) % 14) - 7;
-        return { x: pw * (col === 0 ? 0.16 : 0.57) + jitterX, y: topPad + ((row + 0.5) / rows) * usableH, mission: m, idx };
+        const x = col === 0 ? pw * 0.08 : pw * 0.54;
+        const y = topPad + ((row + 0.5) / rows) * usableH;
+        return { x, y, mission: m, idx };
       });
 
-      ctx.strokeStyle = "#2b2013"; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
-      for (let i = 0; i < pts.length - 1; i++) { ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[i + 1].x, pts[i + 1].y); ctx.stroke(); }
+      ctx.strokeStyle = "#2b2013"; ctx.lineWidth = 2.6; ctx.setLineDash([6, 5]);
+      for (let i = 0; i < pts.length - 1; i++) {
+        ctx.beginPath();
+        ctx.moveTo(pts[i].x + 14, pts[i].y);
+        ctx.lineTo(pts[i + 1].x + 14, pts[i + 1].y);
+        ctx.stroke();
+      }
       ctx.setLineDash([]);
 
       const colors = { reco: "#2d6a3e", combat: "#8e2d26", logistique: "#7a5319", meteo: "#274c77", recrutement: "#5b2d75" };
@@ -1147,32 +1209,48 @@
         const canAfford = st.car >= costCar && st.mun >= m.mun && !st.mission && !st.gameOver;
         const active = st.mission && st.mission.id === m.id;
 
-        ctx.fillStyle = active ? "#fff6dc" : (colors[m.pack] || "#274c77");
-        ctx.strokeStyle = "#1b140c"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(p.x, p.y, active ? 11 : 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const cardW = pw * 0.39;
+        const cardH = 38;
+        const cy = p.y - cardH / 2;
 
-        ctx.fillStyle = "#fff4d8"; ctx.font = "700 9px Menlo, monospace";
-        ctx.fillText(`${p.idx + 1}`, p.x - (p.idx + 1 >= 10 ? 6 : 3), p.y + 3);
+        ctx.fillStyle = active ? "#fff7df" : "rgba(245, 233, 204, 0.96)";
+        ctx.strokeStyle = active ? "#e0b35a" : (canAfford ? "#3b2c1a" : "#9c473e");
+        ctx.lineWidth = active ? 2.6 : 1.6;
+        ctx.beginPath(); ctx.roundRect(p.x, cy, cardW, cardH, 8); ctx.fill(); ctx.stroke();
 
-        const label = m.nom.replace(/^\[[^\]]+\]\s*/, "").slice(0, 17);
-        const lw = Math.min(138, pw * 0.34), lx = p.x + 13, ly = p.y - 9;
-        ctx.fillStyle = "rgba(242, 229, 198, 0.94)"; ctx.fillRect(lx, ly, lw, 18);
-        ctx.strokeStyle = canAfford ? "#4d3c25" : "#8c4a42"; ctx.lineWidth = 1; ctx.strokeRect(lx, ly, lw, 18);
-        ctx.fillStyle = "#1f1810"; ctx.font = "700 8.5px Menlo, monospace"; ctx.fillText(label, lx + 4, ly + 12);
+        // Pastille numérotée
+        ctx.fillStyle = colors[m.pack] || "#274c77";
+        ctx.beginPath(); ctx.arc(p.x + 15, p.y, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff6e0"; ctx.font = "700 11px -apple-system, sans-serif";
+        ctx.fillText(`${p.idx + 1}`, p.x + (p.idx + 1 >= 10 ? 9 : 12), p.y + 4);
 
-        mapNodesHitbox.push({ x: p.x, y: p.y, r: 24, mission: m, costCar, canAfford });
+        // Titre lisible
+        const label = m.nom.replace(/^\[[^\]]+\]\s*/, "");
+        ctx.fillStyle = "#1c150e"; ctx.font = "700 11px -apple-system, sans-serif";
+        ctx.fillText(label.slice(0, 18), p.x + 31, p.y - 2);
+
+        // Sous-ligne coût
+        ctx.fillStyle = canAfford ? "#594833" : "#9c362c";
+        ctx.font = "600 9.5px ui-monospace, monospace";
+        ctx.fillText(`${m.min}m · -${costCar}C -${m.mun}M`, p.x + 31, p.y + 13);
+
+        mapNodesHitbox.push({ x: p.x + cardW / 2, y: p.y, r: Math.max(cardW, cardH) * 0.55, mission: m, costCar, canAfford });
       });
 
       const anchor = pts.find(p => p.mission.id === (st.mission ? st.mission.id : st.lastMissionId)) || pts[0];
       if (anchor) {
-        const jx = Math.max(24, anchor.x - 16), jy = anchor.y - 20;
-        ctx.fillStyle = "#1a140e"; ctx.fillRect(jx - 13, jy - 6, 26, 11);
-        ctx.fillStyle = "#f2c45a"; ctx.fillRect(jx - 11, jy - 4, 22, 7);
-        ctx.fillStyle = "#1a140e"; ctx.font = "700 7.5px Menlo, monospace"; ctx.fillText("JMB", jx - 9, jy + 2);
+        const jx = anchor.x + pw * 0.39 - 24, jy = anchor.y - 24;
+        ctx.fillStyle = "#161310"; ctx.beginPath(); ctx.roundRect(jx, jy, 40, 16, 5); ctx.fill();
+        ctx.fillStyle = "#f2c45a"; ctx.font = "700 10px ui-monospace, monospace";
+        ctx.fillText("JMB", jx + 9, jy + 11.5);
       }
 
-      ctx.fillStyle = "#2b2013"; ctx.font = "700 10px Menlo, monospace";
-      ctx.fillText(`P.${mapPage + 1}/${totalPages} · ${theme.name} · ${secInfo.status} (${Math.min(3, wins)}/3)`, 12, ph - 166);
+      // Bandeau de page au-dessus du HUD
+      const barY = ph - hudReserve - 26;
+      ctx.fillStyle = "rgba(22, 19, 15, 0.86)";
+      ctx.beginPath(); ctx.roundRect(10, barY, pw - 20, 22, 999); ctx.fill();
+      ctx.fillStyle = "#f3ede0"; ctx.font = "700 11px -apple-system, sans-serif";
+      ctx.fillText(`P.${mapPage + 1}/${totalPages} · ${theme.name} · ${secInfo.status} (${Math.min(3, wins)}/3)`, 20, barY + 14.5);
       ctx.restore();
     }
 
@@ -1253,6 +1331,7 @@
       document.getElementById("barracksPanel").classList.toggle("visible", v === "barracks");
       if (v === "barracks") renderBarracks(state);
       if (v === "map") renderMapFilters();
+      renderCutawayCallouts(state);
       renderDock(state);
     }
 
@@ -1431,14 +1510,14 @@
     }
 
     function restCrew() { if (state.rat < 4) return; state.rat -= 4; state.crew.forEach(m => { if (m.vivant) { m.fat = clamp(m.fat - 25); m.mor = clamp(m.mor + 12); } }); finishAction("Repos baraquement effectué"); }
-    function recruitUrgent() { if (morts(state).length === 0 || state.rat < 12 || st.pcs < 6) return; state.rat -= 12; state.pcs -= 6; const nb = recruterMembres(state, 1); finishAction(`+${nb} recrue affectée`); }
+    function recruitUrgent() { if (morts(state).length === 0 || state.rat < 12 || state.pcs < 6) return; state.rat -= 12; state.pcs -= 6; const nb = recruterMembres(state, 1); finishAction(`+${nb} recrue affectée`); }
     function openDebriefModal() { const d = state.lastDebrief; if (!d) return; openModal(`Débrief — ${d.nom}`, `Issue : ${d.issue.toUpperCase()}\nGains : +${d.pcsGain} PCS · +${d.ratGain} RAT · +${d.xpGain} XP\nUsure : -${d.dBld}% BLD · -${d.dMot}% MOT · -${d.dChn}% CHN\nÉquipage : ${d.lossTxt}`, [{ label: "OK", onClick: () => { state.lastDebrief = null; closeModal(); renderDock(state); } }]); }
-    function finishAction(msg) { playSfx("radio"); ajouterLog(state, msg); sauverEtat(state); closeModal(); renderHud(state, Date.now()); renderDock(state); if (currentView === "barracks") renderBarracks(state); showToast(msg); }
+    function finishAction(msg) { playSfx("radio"); ajouterLog(state, msg); sauverEtat(state); closeModal(); renderHud(state, Date.now()); renderCutawayCallouts(state); renderDock(state); if (currentView === "barracks") renderBarracks(state); showToast(msg); }
     function resetCampaign() { state = nouveauJeu(); forcePreviewTank = false; cutawayTarget = 0; sauverEtat(state); closeModal(); setView("hangar"); renderHud(state, Date.now()); showToast("Nouvelle campagne"); }
 
     function tickTime() {
       const now = Date.now();
-      avancerTemps(state, now); sauverEtat(state); renderHud(state, now); renderDock(state);
+      avancerTemps(state, now); sauverEtat(state); renderHud(state, now); renderCutawayCallouts(state); renderDock(state);
       if (currentView === "barracks") renderBarracks(state);
     }
 
